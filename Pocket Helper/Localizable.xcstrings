@@ -1,0 +1,3222 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "%@ · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ · %2$@"
+          }
+        }
+      }
+    },
+    "%@ %@\nWhat's New" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ %@\n新功能"
+          }
+        }
+      }
+    },
+    "%@ can convert these too, but first confirm you chose them intentionally." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 同样可以转换，但请先确认这些是你有意选择的素材。"
+          }
+        }
+      }
+    },
+    "%@ failed to process" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 处理失败"
+          }
+        }
+      }
+    },
+    "%@ never deletes silently. After conversion you confirm in the app first, then again through PhotoKit's system confirmation." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 不会静默删除。完成后需要先在 App 中确认，再通过 PhotoKit 的系统确认。"
+          }
+        }
+      }
+    },
+    "%@ will keep about %lld fps and convert at about %@ Mbps. 4K high-frame-rate output depends on the device's HEVC encoding capability and may fail or take longer." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 将保留约 %lld fps，并以约 %@ Mbps 转换。4K 高帧率输出取决于设备的 HEVC 编码能力，可能失败或耗时较长。"
+          }
+        }
+      }
+    },
+    "%@: %@. %@" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@：%@。%@"
+          }
+        }
+      }
+    },
+    "%lld / 3" : {
+
+    },
+    "%lld × %lld · %@" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld × %lld · %@"
+          }
+        }
+      }
+    },
+    "%lld already in queue or history" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 个已在队列或历史记录中"
+          }
+        }
+      }
+    },
+    "%lld are %@ outputs" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld is a %@ output"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld are %@ outputs"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 个是 %@ 输出"
+          }
+        }
+      }
+    },
+    "%lld couldn't be read" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 个无法读取"
+          }
+        }
+      }
+    },
+    "%lld items don't have a usable photo library identifier. Make sure they're fully downloaded to Photos and that full photo access is allowed." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld item doesn't have a usable photo library identifier. Make sure it's fully downloaded to Photos and that full photo access is allowed."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld items don't have a usable photo library identifier. Make sure they're fully downloaded to Photos and that full photo access is allowed."
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "有 %lld 个项目没有可用的照片图库标识。请确认素材已完整下载到系统相册并允许完整照片访问。"
+          }
+        }
+      }
+    },
+    "01  Set quality first" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "01  先设置质量"
+          }
+        }
+      }
+    },
+    "02  Select and start converting" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "02  选择并开始转换"
+          }
+        }
+      }
+    },
+    "03  Review saved results" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "03  查看保存结果"
+          }
+        }
+      }
+    },
+    "4K 60/120 fps conversion is experimental; you'll be asked again before it starts and results depend on device capability. Try a few items first." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "4K 60/120 fps 为实验性转换，开始前会再次提示，结果取决于设备能力。建议先用少量素材确认效果。"
+          }
+        }
+      }
+    },
+    "4K%lld Experimental Conversion" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "4K%lld 实验性转换"
+          }
+        }
+      }
+    },
+    "4K%lld high-frame-rate conversion is experimental. Start again and confirm to proceed." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "4K%lld 高帧率转换属于实验性功能，需要再次开始并确认。"
+          }
+        }
+      }
+    },
+    "About" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "关于"
+          }
+        }
+      }
+    },
+    "Adjust video and photo quality and file names in Settings. Defaults are fine for first use." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在「设置」调整视频、照片质量和文件名。初次使用可先保留默认值。"
+          }
+        }
+      }
+    },
+    "All" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全部"
+          }
+        }
+      }
+    },
+    "Allow %@ to access your photos in Settings." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请在系统设置中允许 %@ 访问照片。"
+          }
+        }
+      }
+    },
+    "Auto-convert after scanning" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "扫描后自动转换"
+          }
+        }
+      }
+    },
+    "Automatic Detection" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自动检测"
+          }
+        }
+      }
+    },
+    "Automatic detection is off. Tap Scan to check DJI Album for new media." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自动检测已关闭，点「扫描」检查 DJI Album 新增素材。"
+          }
+        }
+      }
+    },
+    "Automatic detection requires full photo access; with limited access you can still manually pick media you've allowed." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自动检测需要完整照片访问权限；选择有限访问时，可手动选取已授权的素材。"
+          }
+        }
+      }
+    },
+    "Automatic Numbering" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自动编号"
+          }
+        }
+      }
+    },
+    "Automatic scanning is off with limited access. To import other media, add it to Allowed Photos, then select it again." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "有限访问时不进行自动扫描。若要导入其他素材，请先将其加入允许访问的照片，再重新选择。"
+          }
+        }
+      }
+    },
+    "Available After Conversion" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "转换后确定"
+          }
+        }
+      }
+    },
+    "Available After Reading" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "读取后确定"
+          }
+        }
+      }
+    },
+    "Available: {original}, {date}, {time}, {counter}, {media}" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "可用：{original}、{date}、{time}、{counter}、{media}"
+          }
+        }
+      }
+    },
+    "Awaiting Confirmation" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "等待确认"
+          }
+        }
+      }
+    },
+    "Back" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "上一步"
+          }
+        }
+      }
+    },
+    "Background Processing" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "后台处理"
+          }
+        }
+      }
+    },
+    "Background Task" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "后台任务"
+          }
+        }
+      }
+    },
+    "Balanced" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "均衡"
+          }
+        }
+      }
+    },
+    "Balanced baseline: 16 Mbps for 4K30, 6 Mbps for 1080p30, 2 Mbps for 720p30; +50% at 60 fps, +100% at 120 fps. Save Space is 80% of baseline, High Quality is 125%. 4K60/120 requires experimental confirmation before converting." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "均衡档基准：4K30 为 16 Mbps、1080P30 为 6 Mbps、720P30 为 2 Mbps；60 fps 提高 50%，120 fps 提高 100%。节省空间档为基准的 80%，高质量档为 125%。4K60/120 转换前会要求实验性确认。"
+          }
+        }
+      }
+    },
+    "Can't Access Photos" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法访问照片"
+          }
+        }
+      }
+    },
+    "Can't Continue in Background" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法在后台继续"
+          }
+        }
+      }
+    },
+    "Can't Open Local Records" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法打开本机记录"
+          }
+        }
+      }
+    },
+    "Can't read the photo container" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法读取照片容器"
+          }
+        }
+      }
+    },
+    "Can't read video duration" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "视频时长无法读取"
+          }
+        }
+      }
+    },
+    "Can't read video format description" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "视频格式描述无法读取"
+          }
+        }
+      }
+    },
+    "Can't read video frame rate" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "视频实际帧率无法读取"
+          }
+        }
+      }
+    },
+    "Can't read video pixel dimensions" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "视频像素尺寸无法读取"
+          }
+        }
+      }
+    },
+    "Cancel" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取消"
+          }
+        }
+      }
+    },
+    "Choose Save Space, Balanced, or High Quality as needed." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按需要选择节省空间、均衡或高质量。"
+          }
+        }
+      }
+    },
+    "Clear" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "清空"
+          }
+        }
+      }
+    },
+    "Clear All" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "清除"
+          }
+        }
+      }
+    },
+    "Clear History" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "清空历史记录"
+          }
+        }
+      }
+    },
+    "Clear history?" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "清空历史记录？"
+          }
+        }
+      }
+    },
+    "Clear Queue" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "清空队列"
+          }
+        }
+      }
+    },
+    "Close" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "关闭"
+          }
+        }
+      }
+    },
+    "Completed" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已完成"
+          }
+        }
+      }
+    },
+    "Compress" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "压缩"
+          }
+        }
+      }
+    },
+    "Compress photos, videos, and Live Photos on iPhone and iPad to free up space for your next shoot." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 iPhone 和 iPad 上压缩照片、视频与 Live Photo，为下一次拍摄腾出空间。"
+          }
+        }
+      }
+    },
+    "Compress still photos, including the photo and motion parts of Live Photos." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "压缩静态照片，也支持 Live Photo 的照片与动态部分。"
+          }
+        }
+      }
+    },
+    "Compressing" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在压缩"
+          }
+        }
+      }
+    },
+    "Compressing %lld items" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Compressing %lld item"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Compressing %lld items"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在压缩 %lld 个项目"
+          }
+        }
+      }
+    },
+    "Compression Complete" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "压缩完成"
+          }
+        }
+      }
+    },
+    "Compression failed: %@" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "压缩失败：%@"
+          }
+        }
+      }
+    },
+    "Compression Paused" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "压缩已暂停"
+          }
+        }
+      }
+    },
+    "Compression Quality" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "压缩质量"
+          }
+        }
+      }
+    },
+    "Contact Developer" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "联系开发者"
+          }
+        }
+      }
+    },
+    "Contact service@randomdance.cn to get the privacy policy." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请联系 service@randomdance.cn 获取隐私政策。"
+          }
+        }
+      }
+    },
+    "Continue" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "继续了解"
+          }
+        }
+      }
+    },
+    "Continue Experimental Conversion" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "继续实验性转换"
+          }
+        }
+      }
+    },
+    "Continued background conversion requires iOS 26 or later; on iOS 18–25 conversion still completes while the app is in the foreground." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "持续后台转换需要 iOS 26 或更高版本；iOS 18–25 仍可在 App 前台完成转换。"
+          }
+        }
+      }
+    },
+    "Convert" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "转换"
+          }
+        }
+      }
+    },
+    "Convert Anyway" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "仍要转换"
+          }
+        }
+      }
+    },
+    "Couldn't Clean Up Temporary Files" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "临时文件清理失败"
+          }
+        }
+      }
+    },
+    "Couldn't Clear History" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "清空历史记录失败"
+          }
+        }
+      }
+    },
+    "Couldn't confirm the compressed output still exists or is paired before deleting. %@" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "删除前未能确认压缩输出仍存在或配对有效。%@"
+          }
+        }
+      }
+    },
+    "Couldn't create the dedicated album" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法创建专用相簿"
+          }
+        }
+      }
+    },
+    "Couldn't create the HEIF encoder" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法创建 HEIF 编码器"
+          }
+        }
+      }
+    },
+    "Couldn't create the temporary file" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法创建临时文件"
+          }
+        }
+      }
+    },
+    "Couldn't Delete Originals" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法删除原片"
+          }
+        }
+      }
+    },
+    "Couldn't Register Background Processing" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法注册后台处理"
+          }
+        }
+      }
+    },
+    "Couldn't Remove Record" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移除记录失败"
+          }
+        }
+      }
+    },
+    "Couldn't Save Your Choice to Keep Originals" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未能保存保留原片的选择"
+          }
+        }
+      }
+    },
+    "Custom Template" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自定义模板"
+          }
+        }
+      }
+    },
+    "Dedicated album not found" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "找不到专用相簿"
+          }
+        }
+      }
+    },
+    "Delete" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "删除"
+          }
+        }
+      }
+    },
+    "Delete %lld Originals" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Delete %lld Original"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Delete %lld Originals"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "删除 %lld 个原片"
+          }
+        }
+      }
+    },
+    "Delete %lld Originals?" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Delete %lld Original?"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Delete %lld Originals?"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "删除 %lld 个原片？"
+          }
+        }
+      }
+    },
+    "Delete Originals" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "删除原片"
+          }
+        }
+      }
+    },
+    "Detection" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "检测"
+          }
+        }
+      }
+    },
+    "Detection Scope" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "检测范围"
+          }
+        }
+      }
+    },
+    "Detects new media in DJI Album, or pick photos and videos manually." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "检测 DJI Album 新素材，也可手动选取照片和视频。"
+          }
+        }
+      }
+    },
+    "DJI Album has no new media since your last scan." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自上次扫描以来 DJI Album 没有新增素材。"
+          }
+        }
+      }
+    },
+    "Don't Convert" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "暂不转换"
+          }
+        }
+      }
+    },
+    "Done" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完成"
+          }
+        }
+      }
+    },
+    "Downloading" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在下载"
+          }
+        }
+      }
+    },
+    "Easier DJI media organization" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更方便地整理 DJI 素材"
+          }
+        }
+      }
+    },
+    "Error" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "错误"
+          }
+        }
+      }
+    },
+    "Errors" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "错误"
+          }
+        }
+      }
+    },
+    "Estimated Output" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "预计输出"
+          }
+        }
+      }
+    },
+    "Estimated sizes are for reference; every output is re-validated before saving." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "预计体积仅供参考；每个输出都会在保存前重新校验。"
+          }
+        }
+      }
+    },
+    "Every original stays your call" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每一份原片，由你决定"
+          }
+        }
+      }
+    },
+    "Failed" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "失败"
+          }
+        }
+      }
+    },
+    "Failed to close the temporary file" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "临时文件关闭失败"
+          }
+        }
+      }
+    },
+    "Failed to download the original: %@" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下载原片失败：%@"
+          }
+        }
+      }
+    },
+    "Failed to save to Photos: %@" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保存到相册失败：%@"
+          }
+        }
+      }
+    },
+    "Fetching original from iCloud" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在从 iCloud 获取原片"
+          }
+        }
+      }
+    },
+    "File Names" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "文件名"
+          }
+        }
+      }
+    },
+    "Filter" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "筛选"
+          }
+        }
+      }
+    },
+    "Find new copies in the %@ album in Photos, and check results and space saved in History." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "到系统照片的「%@」相簿查看新副本，在「历史」查看处理结果与节省空间。"
+          }
+        }
+      }
+    },
+    "Finds new media in your DJI album" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "发现 DJI 相簿新素材"
+          }
+        }
+      }
+    },
+    "Found" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已发现"
+          }
+        }
+      }
+    },
+    "From picking media\nto saving new copies." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "从选择素材，\n到存好新副本。"
+          }
+        }
+      }
+    },
+    "Full Photo Access Required" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "需要完整照片权限"
+          }
+        }
+      }
+    },
+    "Full photo library access is required" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "需要完整的照片访问权限"
+          }
+        }
+      }
+    },
+    "Get Started" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "开始使用"
+          }
+        }
+      }
+    },
+    "Getting ready" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "准备开始"
+          }
+        }
+      }
+    },
+    "HDR color information was not preserved" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HDR 色彩信息未保留"
+          }
+        }
+      }
+    },
+    "HDR color matrix changed" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HDR 色彩矩阵发生变化"
+          }
+        }
+      }
+    },
+    "HDR color primaries changed" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HDR 色域基色发生变化"
+          }
+        }
+      }
+    },
+    "HDR transfer function changed" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HDR 传递函数发生变化"
+          }
+        }
+      }
+    },
+    "HEIF write failed" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HEIF 写入失败"
+          }
+        }
+      }
+    },
+    "High Quality" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "高质量"
+          }
+        }
+      }
+    },
+    "High-Frame-Rate Experimental Conversion" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "高帧率实验性转换"
+          }
+        }
+      }
+    },
+    "History" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "历史"
+          }
+        }
+      }
+    },
+    "History changes couldn't be saved. Try again later. Photos and videos in your library were not deleted." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法保存历史记录的变更，请稍后重试。系统照片中的照片和视频未被删除。"
+          }
+        }
+      }
+    },
+    "In Convert, allow photo access, tap Select Media or Scan, confirm the list, then start. Nothing converts automatically by default." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在「转换」授权访问照片，点「选择素材」或「扫描」，确认列表后开始转换。默认不会自动转换。"
+          }
+        }
+      }
+    },
+    "Includes %lld non-DJI/Pocket items" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Includes %lld non-DJI/Pocket item"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Includes %lld non-DJI/Pocket items"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "包含 %lld 个非 DJI/Pocket 素材"
+          }
+        }
+      }
+    },
+    "Items" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "素材数量"
+          }
+        }
+      }
+    },
+    "Keep %@ in the foreground.\n%@" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请保持 %@ 在前台。\n%@"
+          }
+        }
+      }
+    },
+    "Keep Originals" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保留原片"
+          }
+        }
+      }
+    },
+    "Kept the original for %@" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已保留 %@ 原片"
+          }
+        }
+      }
+    },
+    "Key photo metadata changed" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "照片关键元数据发生变化"
+          }
+        }
+      }
+    },
+    "Key photo metadata is missing" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "缺少关键照片元数据"
+          }
+        }
+      }
+    },
+    "Last 7 Days" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最近 7 天"
+          }
+        }
+      }
+    },
+    "Let conversions finish" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "让转换顺利完成"
+          }
+        }
+      }
+    },
+    "Lighter memories.\nMore room for the good stuff." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "让回忆更轻。\n给精彩留点空间。"
+          }
+        }
+      }
+    },
+    "Limited photo access is on, so automatic scanning is off. You can still select media manually." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "当前为有限照片权限，自动扫描已关闭。你仍可手动选择素材。"
+          }
+        }
+      }
+    },
+    "Live Photo" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Live Photo"
+          }
+        }
+      }
+    },
+    "Live Photo is missing its still or motion paired resource after saving" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Live Photo 保存后缺少静态或动态配对资源"
+          }
+        }
+      }
+    },
+    "Live Photo Motion" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Live Photo 动态部分"
+          }
+        }
+      }
+    },
+    "Live Photo motion exceeds the set resolution" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Live Photo 动态部分超过设定分辨率"
+          }
+        }
+      }
+    },
+    "Live Photo motion is missing still-image-time" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Live Photo 动态资源缺少 still-image-time"
+          }
+        }
+      }
+    },
+    "Live Photo motion output" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Live Photo 动态输出"
+          }
+        }
+      }
+    },
+    "Live Photo motion pairing identifier doesn't match" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Live Photo 动态资源配对标识不一致"
+          }
+        }
+      }
+    },
+    "Live Photo motion resource" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Live Photo 动态资源"
+          }
+        }
+      }
+    },
+    "Live Photo still image is missing its pairing identifier" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Live Photo 静态资源缺少配对标识"
+          }
+        }
+      }
+    },
+    "Local data can't be opened right now. Please try again." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本机数据暂时无法打开，请重试。"
+          }
+        }
+      }
+    },
+    "Local records can't be opened right now. Check your device storage and try again; existing records won't be deleted automatically." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本机记录暂时无法打开。请检查设备存储空间后重试；已有记录不会被自动删除。"
+          }
+        }
+      }
+    },
+    "Manage Allowed Photos" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "管理已允许照片"
+          }
+        }
+      }
+    },
+    "Media converts on this device" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "媒体在本机转换"
+          }
+        }
+      }
+    },
+    "Media from the Last 7 Days" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最近 7 天的素材"
+          }
+        }
+      }
+    },
+    "Media is processed on this device only" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "媒体仅在本机处理"
+          }
+        }
+      }
+    },
+    "Media to Convert" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "待转换素材"
+          }
+        }
+      }
+    },
+    "Metadata" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "元数据"
+          }
+        }
+      }
+    },
+    "Naming Rule" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "命名规则"
+          }
+        }
+      }
+    },
+    "Next" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下一步"
+          }
+        }
+      }
+    },
+    "Next Number" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下一编号"
+          }
+        }
+      }
+    },
+    "No History Yet" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "还没有历史记录"
+          }
+        }
+      }
+    },
+    "No Media Waiting" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有待处理素材"
+          }
+        }
+      }
+    },
+    "No Messages" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有消息"
+          }
+        }
+      }
+    },
+    "No New Media Found" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有发现新素材"
+          }
+        }
+      }
+    },
+    "No space saved after compression" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "压缩后没有节省空间"
+          }
+        }
+      }
+    },
+    "No undetected %@ in DJI Album from the last 7 days." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DJI Album 最近 7 天内没有尚未检测过的%@。"
+          }
+        }
+      }
+    },
+    "Non-DJI/Pocket media" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "非 DJI/Pocket 素材"
+          }
+        }
+      }
+    },
+    "Not Now" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "暂不处理"
+          }
+        }
+      }
+    },
+    "Not Supported" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不支持"
+          }
+        }
+      }
+    },
+    "Nothing to Convert" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有可转换的素材"
+          }
+        }
+      }
+    },
+    "Notifications" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "消息中心"
+          }
+        }
+      }
+    },
+    "Off" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "关闭"
+          }
+        }
+      }
+    },
+    "On iOS 26 and later the system can continue processing in the background; on earlier versions keep the app in the foreground." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS 26 及以上可由系统安排持续后台处理；更早版本请保持 App 在前台。"
+          }
+        }
+      }
+    },
+    "On-device processing, originals your call" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本机处理，原片由你决定"
+          }
+        }
+      }
+    },
+    "Only checks DJI Album for %@ with no processing record; the Photos option includes regular photos and Live Photos." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "只检查 DJI Album 中没有处理记录的%@；照片选项包含普通照片和 Live Photo。"
+          }
+        }
+      }
+    },
+    "Open Settings" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开系统设置"
+          }
+        }
+      }
+    },
+    "Open the app to continue" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开 App 可继续处理"
+          }
+        }
+      }
+    },
+    "Open the app to view Notifications" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开 App 查看消息中心"
+          }
+        }
+      }
+    },
+    "Opens the delete-originals confirmation" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开删除原片确认"
+          }
+        }
+      }
+    },
+    "Original Name + Suffix" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "原名加后缀"
+          }
+        }
+      }
+    },
+    "Original Resolution" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "原始分辨率"
+          }
+        }
+      }
+    },
+    "Original resource not found: %@" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "找不到原始资源：%@"
+          }
+        }
+      }
+    },
+    "Original Size" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "原始体积"
+          }
+        }
+      }
+    },
+    "Originals" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "原片"
+          }
+        }
+      }
+    },
+    "Output is missing a video track" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "输出缺少视频轨道"
+          }
+        }
+      }
+    },
+    "Output is missing an audio track" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "输出缺少音轨"
+          }
+        }
+      }
+    },
+    "Output is not HEIF/HEIC" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "输出不是 HEIF/HEIC"
+          }
+        }
+      }
+    },
+    "Output size depends on the media and quality settings. Every output is validated before saving." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "输出大小取决于素材和质量设置，每个输出都会在保存前校验。"
+          }
+        }
+      }
+    },
+    "Output validation failed: %@" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "输出校验失败：%@"
+          }
+        }
+      }
+    },
+    "Output video is not HEVC" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "输出视频不是 HEVC"
+          }
+        }
+      }
+    },
+    "Pause Queue" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "暂停队列"
+          }
+        }
+      }
+    },
+    "Paused" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已暂停"
+          }
+        }
+      }
+    },
+    "Permission Required" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "需要授权"
+          }
+        }
+      }
+    },
+    "Permissions" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "权限"
+          }
+        }
+      }
+    },
+    "Photo" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "照片"
+          }
+        }
+      }
+    },
+    "Photo access lets you read allowed photos and videos and save converted copies to your library. You can review media before converting. Deleting originals requires a separate confirmation." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用于读取你允许访问的照片和视频，并将转换后的副本保存到照片图库。转换前可确认素材，删除原片需另行确认。"
+          }
+        }
+      }
+    },
+    "Photo auxiliary image data was not preserved" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "照片辅助图像数据未保留"
+          }
+        }
+      }
+    },
+    "Photo extended dynamic range was not preserved" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "照片扩展动态范围未保留"
+          }
+        }
+      }
+    },
+    "Photo library access is required to provide transcoding. Turn on photo access in Settings to continue." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "我们需要相册权限才能提供转码服务。请在系统设置中开启照片访问权限后再继续使用。"
+          }
+        }
+      }
+    },
+    "Photo orientation metadata changed" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "照片方向元数据发生变化"
+          }
+        }
+      }
+    },
+    "Photo pixel dimensions changed" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "照片像素尺寸发生变化"
+          }
+        }
+      }
+    },
+    "Photo Quality" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "照片质量"
+          }
+        }
+      }
+    },
+    "PhotoKit didn't recognize the output as a Live Photo" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PhotoKit 未将输出识别为 Live Photo"
+          }
+        }
+      }
+    },
+    "PhotoKit didn't return an output identifier" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PhotoKit 未返回输出标识"
+          }
+        }
+      }
+    },
+    "Photos" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "照片"
+          }
+        }
+      }
+    },
+    "Photos and Videos" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "照片和视频"
+          }
+        }
+      }
+    },
+    "Photos includes regular photos and Live Photos. The first scan starts at midnight today; afterwards only media added since the last scan is detected. With auto-convert on, newly found DJI media goes straight into the queue. Off disables automatic detection, so use Scan to check for new media. Rescan temporarily widens the window to the last 7 days." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "照片包含普通照片和 Live Photo。首次检测从当天零点开始，之后只检测上次检测后新增的素材；开启自动转换后，新发现的 DJI 素材会直接加入处理队列。关闭表示不自动检测，可点「扫描」手动检查新增。重置检测临时扩大到最近 7 天。"
+          }
+        }
+      }
+    },
+    "Photos to HEIF" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "照片转为 HEIF"
+          }
+        }
+      }
+    },
+    "Photos, videos & Live Photos" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "照片、视频与 Live Photo"
+          }
+        }
+      }
+    },
+    "Preview" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "预览"
+          }
+        }
+      }
+    },
+    "Privacy & Background" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "隐私与后台"
+          }
+        }
+      }
+    },
+    "Privacy Policy" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "隐私政策"
+          }
+        }
+      }
+    },
+    "Privacy Policy Unavailable" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "暂时无法显示隐私政策"
+          }
+        }
+      }
+    },
+    "Process with confidence.\nKeep originals safely." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "安心处理，\n放心保留。"
+          }
+        }
+      }
+    },
+    "Processing canceled" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "处理已取消"
+          }
+        }
+      }
+    },
+    "Progress and results at a glance" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "进度与结果，一目了然"
+          }
+        }
+      }
+    },
+    "Prompt to delete originals after saving" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保存后提示删除原片"
+          }
+        }
+      }
+    },
+    "Queue" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "处理队列"
+          }
+        }
+      }
+    },
+    "Queued" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "等待处理"
+          }
+        }
+      }
+    },
+    "Read the Privacy Policy" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "阅读隐私政策"
+          }
+        }
+      }
+    },
+    "Reading" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在读取"
+          }
+        }
+      }
+    },
+    "Ready" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "准备就绪"
+          }
+        }
+      }
+    },
+    "Ready to Delete Original" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "可删除原片"
+          }
+        }
+      }
+    },
+    "Recently Added Media" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最近添加的素材"
+          }
+        }
+      }
+    },
+    "Remove" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移除"
+          }
+        }
+      }
+    },
+    "Remove from Queue" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移出队列"
+          }
+        }
+      }
+    },
+    "Removes pending tasks without deleting media from your albums" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移除待处理任务，不删除相册中的素材"
+          }
+        }
+      }
+    },
+    "Rescan Last 7 Days" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重置检测最近 7 天"
+          }
+        }
+      }
+    },
+    "Rescan the last 7 days?" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重新检测最近 7 天？"
+          }
+        }
+      }
+    },
+    "Rescanning the last 7 days requires full access to DJI Album." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重新检测最近 7 天需要完整访问 DJI Album。"
+          }
+        }
+      }
+    },
+    "Reset" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重置"
+          }
+        }
+      }
+    },
+    "Reset to Pending" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重置为待处理"
+          }
+        }
+      }
+    },
+    "Results are saved separately. Only delete originals once you're happy with the copies." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "转换结果单独保存。确认满意后，再决定是否删除原片。"
+          }
+        }
+      }
+    },
+    "Results saved to the %@ album" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "结果已保存到「%@」相簿"
+          }
+        }
+      }
+    },
+    "Resume Conversion" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "继续转换"
+          }
+        }
+      }
+    },
+    "Retry" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重试"
+          }
+        }
+      }
+    },
+    "Returns items to pending; tap again to clear the queue" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "恢复为等待处理，再次点击可清空队列"
+          }
+        }
+      }
+    },
+    "Review Selected Media" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "确认所选素材"
+          }
+        }
+      }
+    },
+    "Save Space" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "节省空间"
+          }
+        }
+      }
+    },
+    "Save, validate, then confirm" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保存、校验，再确认"
+          }
+        }
+      }
+    },
+    "Saved %@" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "节省 %@"
+          }
+        }
+      }
+    },
+    "Saved %@ so far" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已累计节省 %@"
+          }
+        }
+      }
+    },
+    "Saving" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在保存"
+          }
+        }
+      }
+    },
+    "Saving to Photos" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在保存到相册"
+          }
+        }
+      }
+    },
+    "Scan" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "扫描"
+          }
+        }
+      }
+    },
+    "Select Media" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择素材"
+          }
+        }
+      }
+    },
+    "Set quality first, then pick your media. Progress and results are all viewable in the app." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "先选好质量，再挑选素材。转换进度与处理结果，都可以在 App 里查看。"
+          }
+        }
+      }
+    },
+    "Settings" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "设置"
+          }
+        }
+      }
+    },
+    "Size reduced by %@" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "体积减少 %@"
+          }
+        }
+      }
+    },
+    "Skipped" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已跳过"
+          }
+        }
+      }
+    },
+    "Skipped %@" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已跳过 %@"
+          }
+        }
+      }
+    },
+    "Some Media Couldn't Be Read" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "部分素材无法读取"
+          }
+        }
+      }
+    },
+    "Some Media Failed" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "部分素材处理失败"
+          }
+        }
+      }
+    },
+    "Some Media Skipped" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已忽略部分素材"
+          }
+        }
+      }
+    },
+    "Some Private Metadata Not Copied" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "部分私有元数据未复制"
+          }
+        }
+      }
+    },
+    "Some selected items couldn't be read. Make sure the originals are available in Photos, then select them again." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "部分所选素材无法读取。请确认原片在系统照片中可用，再重新选择。"
+          }
+        }
+      }
+    },
+    "Start Conversion" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "开始转换"
+          }
+        }
+      }
+    },
+    "Start Now" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "直接开始"
+          }
+        }
+      }
+    },
+    "Start Scan" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "开始检测"
+          }
+        }
+      }
+    },
+    "Suffix" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "后缀"
+          }
+        }
+      }
+    },
+    "Supported" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "支持"
+          }
+        }
+      }
+    },
+    "Template" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "模板"
+          }
+        }
+      }
+    },
+    "The app never uploads your media. Originals are deleted only after the new copy is saved, validated, and you confirm. iCloud originals may be downloaded by the system." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App 不上传素材。新副本保存并通过校验后，仍需你确认才会删除原片。iCloud 原片可能由系统联网下载。"
+          }
+        }
+      }
+    },
+    "The app never uploads your media. Originals in iCloud may be downloaded by the system." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App 不会上传你的素材。iCloud 中的原片可能由系统联网下载。"
+          }
+        }
+      }
+    },
+    "The background task identifier isn't permitted. Keep %@ in the foreground." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "后台任务标识未获系统许可，请保持 %@ 在前台。"
+          }
+        }
+      }
+    },
+    "The compressed output has no photo library identifier. Convert again before deleting the original." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "压缩输出缺少照片图库标识，请重新转换后再删除原片。"
+          }
+        }
+      }
+    },
+    "The compressed output no longer exists. Convert again before deleting the original." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "压缩输出已不存在，请重新转换后再删除原片"
+          }
+        }
+      }
+    },
+    "The compressed output's Live Photo paired resource can't be verified. Convert again before deleting the original." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "压缩输出的 Live Photo 配对资源无法核验，请重新转换后再删除原片"
+          }
+        }
+      }
+    },
+    "The compressed output's photo resource can't be verified. Convert again before deleting the original." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "压缩输出的照片资源无法核验，请重新转换后再删除原片"
+          }
+        }
+      }
+    },
+    "The compressed output's video resource can't be verified. Convert again before deleting the original." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "压缩输出的视频资源无法核验，请重新转换后再删除原片"
+          }
+        }
+      }
+    },
+    "The compressed results are saved and validated. PhotoKit will show one more system confirmation." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "压缩结果已经保存并通过校验。PhotoKit 还会显示一次系统确认。"
+          }
+        }
+      }
+    },
+    "The delete-originals option appears only after the new copy is saved and validated; deleting still needs your confirmation and the system's." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新副本保存并通过校验后才会提供删除原片的选项；删除还需要你的确认和系统确认。"
+          }
+        }
+      }
+    },
+    "The history record for %@ was kept. Try clearing history again. Photos and videos in your library were not deleted." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已保留 %@ 的历史记录，请重新尝试清空历史。系统照片中的照片和视频未被删除。"
+          }
+        }
+      }
+    },
+    "The Live Photo output didn't shrink, but the full still and motion paired resources were preserved and saved." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Live Photo 输出未减小，但已保留并保存完整的静态与动态配对资源。"
+          }
+        }
+      }
+    },
+    "The media has no convertible video track" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "素材没有可转换的视频轨道"
+          }
+        }
+      }
+    },
+    "The output wasn't smaller than the original, so no copy was saved." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "输出没有比原片更小，因此没有保存副本。"
+          }
+        }
+      }
+    },
+    "The record for %@ was kept. Try removing it again. Photos and videos in your library were not deleted." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已保留 %@ 的记录，请重新尝试移除。系统照片中的照片和视频未被删除。"
+          }
+        }
+      }
+    },
+    "The selected items can't be read as photos, videos, or Live Photos." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "所选项目无法作为照片、视频或 Live Photo 读取。"
+          }
+        }
+      }
+    },
+    "The system picker didn't return any readable photos, videos, or Live Photos." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "系统选择器没有返回可读取的照片、视频或 Live Photo。"
+          }
+        }
+      }
+    },
+    "This clears in-app history only; it doesn't delete photos or videos from your system library." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "只清除 App 内的历史记录，不会删除系统相册中的照片或视频。"
+          }
+        }
+      }
+    },
+    "This device doesn't support HEVC export" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "设备不支持 HEVC 导出"
+          }
+        }
+      }
+    },
+    "This media isn't supported: %@" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "暂不支持该素材：%@"
+          }
+        }
+      }
+    },
+    "Three simple steps to start converting" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "简单三步，开始转换"
+          }
+        }
+      }
+    },
+    "Today" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今天"
+          }
+        }
+      }
+    },
+    "Total compression reduction: %@" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "累计压缩体积减少：%@"
+          }
+        }
+      }
+    },
+    "Try Again" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重新处理"
+          }
+        }
+      }
+    },
+    "Unknown PhotoKit error" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未知的 PhotoKit 错误"
+          }
+        }
+      }
+    },
+    "Unread messages" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "有未读消息"
+          }
+        }
+      }
+    },
+    "Up to 720p" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最高 720P"
+          }
+        }
+      }
+    },
+    "Up to 1080p" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最高 1080P"
+          }
+        }
+      }
+    },
+    "Use Manage Allowed Photos on the Convert screen to allow these items, then select them again." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请在「转换」页面点击「管理已允许照片」，加入这些素材后再重新选择。"
+          }
+        }
+      }
+    },
+    "User Guide" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用指南"
+          }
+        }
+      }
+    },
+    "User guide, page %lld of 3" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用指南，第 %lld 页，共 3 页"
+          }
+        }
+      }
+    },
+    "Validating" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在校验"
+          }
+        }
+      }
+    },
+    "Version" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "版本"
+          }
+        }
+      }
+    },
+    "Video" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "视频"
+          }
+        }
+      }
+    },
+    "Video 10-bit color depth was not preserved" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "视频 10-bit 色深未保留"
+          }
+        }
+      }
+    },
+    "Video aspect ratio changed" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "视频宽高比例发生变化"
+          }
+        }
+      }
+    },
+    "Video display orientation changed" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "视频显示方向发生变化"
+          }
+        }
+      }
+    },
+    "Video duration doesn't match" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "视频时长不一致"
+          }
+        }
+      }
+    },
+    "Video frame rate changed" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "视频实际帧率发生变化"
+          }
+        }
+      }
+    },
+    "Video orientation changed" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "视频方向发生变化"
+          }
+        }
+      }
+    },
+    "Video pixel dimensions changed" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "视频像素尺寸发生变化"
+          }
+        }
+      }
+    },
+    "Video Quality" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "视频质量"
+          }
+        }
+      }
+    },
+    "Videos" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "视频"
+          }
+        }
+      }
+    },
+    "Videos become HEVC, photos become HEIF. Live Photos supported, with separate controls for compression quality and motion resolution." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "视频转为 HEVC，照片转为 HEIF。支持 Live Photo，可分别调整压缩质量与动态部分分辨率。"
+          }
+        }
+      }
+    },
+    "Videos to HEVC" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "视频转为 HEVC"
+          }
+        }
+      }
+    },
+    "View the User Guide" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "查看使用指南"
+          }
+        }
+      }
+    },
+    "Warning" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "警告"
+          }
+        }
+      }
+    },
+    "Warnings" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "警告"
+          }
+        }
+      }
+    },
+    "Watch progress, pause or resume the queue, and review results in History. New copies are saved to the %@ album in Photos." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "查看进度、暂停或继续队列，在「历史」查看结果。新副本保存在系统照片的「%@」相簿。"
+          }
+        }
+      }
+    },
+    "What’s New" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What’s New · 版本亮点"
+          }
+        }
+      }
+    },
+    "When you open the app, it checks DJI Album for today's unprocessed %@." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开 App 时会自动检查 DJI Album 中今天尚未处理的%@。"
+          }
+        }
+      }
+    },
+    "With full photo access it detects new media in DJI Album; you can also pick photos and videos manually and confirm before converting." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完整照片授权后，检测 DJI Album 新素材；也能手动选择照片和视频，确认后开始转换。"
+          }
+        }
+      }
+    },
+    "You can revisit this anytime in Settings" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "随时可在「设置」重新查看"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

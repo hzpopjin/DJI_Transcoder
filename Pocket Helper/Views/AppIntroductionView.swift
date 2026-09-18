@@ -67,12 +67,36 @@ private struct WelcomeGuideView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button(isReplay ? "关闭" : "直接开始", action: onFinish)
+                    Button(isReplay ? "Close" : "Start Now", action: onFinish)
                         .accessibilityIdentifier("introduction.skip")
                 }
             }
         }
         .tint(Color("BrandBlue"))
+    }
+
+    private var eyebrow: String {
+        switch page {
+        case 0: AppIdentity.displayName
+        case 1: String(localized: "Three simple steps to start converting")
+        default: String(localized: "Every original stays your call")
+        }
+    }
+
+    private var headline: String {
+        switch page {
+        case 0: String(localized: "Lighter memories.\nMore room for the good stuff.")
+        case 1: String(localized: "From picking media\nto saving new copies.")
+        default: String(localized: "Process with confidence.\nKeep originals safely.")
+        }
+    }
+
+    private var intro: String {
+        switch page {
+        case 0: String(localized: "Compress photos, videos, and Live Photos on iPhone and iPad to free up space for your next shoot.")
+        case 1: String(localized: "Set quality first, then pick your media. Progress and results are all viewable in the app.")
+        default: String(localized: "Results are saved separately. Only delete originals once you're happy with the copies.")
+        }
     }
 
     private var guideHeader: some View {
@@ -93,23 +117,19 @@ private struct WelcomeGuideView: View {
             }
 
             VStack(alignment: .leading, spacing: 10) {
-                Text([AppIdentity.displayName, "简单三步，开始转换", "每一份原片，由你决定"][page])
+                Text(eyebrow)
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(Color("BrandBlue"))
-                Text(["让回忆更轻。\n给精彩留点空间。", "从选择素材，\n到存好新副本。", "安心处理，\n放心保留。"][page])
+                Text(headline)
                     .font(.largeTitle.bold())
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)
                     .accessibilityFocused($headingFocused)
                     .accessibilityIdentifier("introduction.heading")
-                Text([
-                    "在 iPhone 和 iPad 上压缩照片、视频与 Live Photo，为下一次拍摄腾出空间。",
-                    "先选好质量，再挑选素材。转换进度与处理结果，都可以在 App 里查看。",
-                    "转换结果单独保存。确认满意后，再决定是否删除原片。"
-                ][page])
-                .font(.body)
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
+                Text(intro)
+                    .font(.body)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
     }
@@ -119,34 +139,34 @@ private struct WelcomeGuideView: View {
         switch page {
         case 0:
             card {
-                feature("视频转为 HEVC", detail: "按需要选择节省空间、均衡或高质量。", symbol: "video.fill", color: Color("BrandBlue"))
+                feature(String(localized: "Videos to HEVC"), detail: String(localized: "Choose Save Space, Balanced, or High Quality as needed."), symbol: "video.fill", color: Color("BrandBlue"))
                 Divider()
-                feature("照片转为 HEIF", detail: "压缩静态照片，也支持 Live Photo 的照片与动态部分。", symbol: "livephoto", color: Color("BrandMediumBlue"))
+                feature(String(localized: "Photos to HEIF"), detail: String(localized: "Compress still photos, including the photo and motion parts of Live Photos."), symbol: "livephoto", color: Color("BrandMediumBlue"))
                 Divider()
-                feature("更方便地整理 DJI 素材", detail: "检测 DJI Album 新素材，也可手动选取照片和视频。", symbol: "photo.stack.fill", color: Color("BrandLightBlue"))
+                feature(String(localized: "Easier DJI media organization"), detail: String(localized: "Detects new media in DJI Album, or pick photos and videos manually."), symbol: "photo.stack.fill", color: Color("BrandLightBlue"))
             }
         case 1:
             card {
-                feature("01  先设置质量", detail: "在「设置」调整视频、照片质量和文件名。初次使用可先保留默认值。", symbol: "slider.horizontal.3", color: Color("BrandBlue"))
+                feature(String(localized: "01  Set quality first"), detail: String(localized: "Adjust video and photo quality and file names in Settings. Defaults are fine for first use."), symbol: "slider.horizontal.3", color: Color("BrandBlue"))
                 Divider()
-                feature("02  选择并开始转换", detail: "在「转换」授权访问照片，点「选择素材」或「扫描」，确认列表后开始转换。默认不会自动转换。", symbol: "photo.badge.plus", color: Color("BrandMediumBlue"))
+                feature(String(localized: "02  Select and start converting"), detail: String(localized: "In Convert, allow photo access, tap Select Media or Scan, confirm the list, then start. Nothing converts automatically by default."), symbol: "photo.badge.plus", color: Color("BrandMediumBlue"))
                 Divider()
-                feature("03  查看保存结果", detail: "到系统照片的「\(PhotoLibraryService.albumName)」相簿查看新副本，在「历史」查看处理结果与节省空间。", symbol: "checkmark.circle.fill", color: Color("BrandLightBlue"))
+                feature(String(localized: "03  Review saved results"), detail: String(localized: "Find new copies in the \(PhotoLibraryService.albumName) album in Photos, and check results and space saved in History."), symbol: "checkmark.circle.fill", color: Color("BrandLightBlue"))
             }
-            note("自动检测需要完整照片访问权限；选择有限访问时，可手动选取已授权的素材。", symbol: "photo.badge.checkmark")
+            note(String(localized: "Automatic detection requires full photo access; with limited access you can still manually pick media you've allowed."), symbol: "photo.badge.checkmark")
         default:
             card {
-                feature("媒体在本机转换", detail: "App 不会上传你的素材。iCloud 中的原片可能由系统联网下载。", symbol: "iphone", color: Color("BrandBlue"))
+                feature(String(localized: "Media converts on this device"), detail: String(localized: "The app never uploads your media. Originals in iCloud may be downloaded by the system."), symbol: "iphone", color: Color("BrandBlue"))
                 Divider()
-                feature("保存、校验，再确认", detail: "新副本保存并通过校验后才会提供删除原片的选项；删除还需要你的确认和系统确认。", symbol: "checkmark.shield.fill", color: Color("BrandLightBlue"))
+                feature(String(localized: "Save, validate, then confirm"), detail: String(localized: "The delete-originals option appears only after the new copy is saved and validated; deleting still needs your confirmation and the system's."), symbol: "checkmark.shield.fill", color: Color("BrandLightBlue"))
                 Divider()
-                feature("让转换顺利完成", detail: "iOS 26 及以上可由系统安排持续后台处理；更早版本请保持 App 在前台。", symbol: "clock.arrow.circlepath", color: Color("BrandMediumBlue"))
+                feature(String(localized: "Let conversions finish"), detail: String(localized: "On iOS 26 and later the system can continue processing in the background; on earlier versions keep the app in the foreground."), symbol: "clock.arrow.circlepath", color: Color("BrandMediumBlue"))
             }
-            note("4K 60/120 fps 为实验性转换，开始前会再次提示，结果取决于设备能力。建议先用少量素材确认效果。", symbol: "info.circle")
+            note(String(localized: "4K 60/120 fps conversion is experimental; you'll be asked again before it starts and results depend on device capability. Try a few items first."), symbol: "info.circle")
             NavigationLink {
                 PrivacyPolicyView()
             } label: {
-                Label("阅读隐私政策", systemImage: "hand.raised")
+                Label("Read the Privacy Policy", systemImage: "hand.raised")
                     .font(.subheadline.weight(.medium))
                     .frame(minHeight: 44)
             }
@@ -168,12 +188,12 @@ private struct WelcomeGuideView: View {
                         .padding(.leading, 4)
                 }
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel("使用指南，第 \(page + 1) 页，共 3 页")
+                .accessibilityLabel(String(localized: "User guide, page \(page + 1) of 3"))
             }
 
             footerLayout {
                 if page > 0 {
-                    Button("上一步") { changePage(by: -1) }
+                    Button("Back") { changePage(by: -1) }
                         .buttonStyle(.bordered)
                         .frame(minHeight: 48)
                 }
@@ -181,7 +201,7 @@ private struct WelcomeGuideView: View {
                     if !isLastPage { changePage(by: 1) }
                     else { onFinish() }
                 } label: {
-                    Text(!isLastPage ? "继续了解" : (isReplay ? "完成" : "开始使用"))
+                    Text(!isLastPage ? "Continue" : (isReplay ? "Done" : "Get Started"))
                         .font(.headline)
                         .frame(maxWidth: .infinity, minHeight: 36)
                 }
@@ -189,7 +209,7 @@ private struct WelcomeGuideView: View {
                 .buttonBorderShape(.roundedRectangle(radius: 16))
                 .accessibilityIdentifier("introduction.continue")
             }
-            Text("随时可在「设置」重新查看")
+            Text("You can revisit this anytime in Settings")
                 .font(.footnote)
                 .foregroundStyle(.secondary)
         }

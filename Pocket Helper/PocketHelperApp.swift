@@ -8,6 +8,9 @@ struct PocketHelperApp: App {
     @StateObject private var messageCenter: MessageCenter
     @StateObject private var coordinator: ProcessingCoordinator
     @StateObject private var databaseController: ModelContainerController
+    #if DEBUG
+    @StateObject private var localization = LocalizationManager.shared
+    #endif
 
     init() {
         PocketLog.info("Pocket Helper 启动，准备初始化服务")
@@ -27,18 +30,27 @@ struct PocketHelperApp: App {
 
     var body: some Scene {
         WindowGroup {
-            if let modelContainer = databaseController.container {
-                AppEntryView()
-                    .environmentObject(settings)
-                    .environmentObject(messageCenter)
-                    .environmentObject(coordinator)
-                    .modelContainer(modelContainer)
-            } else {
-                DatabaseRecoveryView(
-                    message: databaseController.errorMessage ?? "本机数据暂时无法打开，请重试。",
-                    retry: databaseController.retry
-                )
+            Group {
+                if let modelContainer = databaseController.container {
+                    AppEntryView()
+                        .environmentObject(settings)
+                        .environmentObject(messageCenter)
+                        .environmentObject(coordinator)
+                        .modelContainer(modelContainer)
+                } else {
+                    DatabaseRecoveryView(
+                        message: databaseController.errorMessage ?? String(localized: "Local data can't be opened right now. Please try again."),
+                        retry: databaseController.retry
+                    )
+                }
             }
+            #if DEBUG
+            // Re-root the tree on language change so every String(localized:) re-resolves
+            // against the overridden Bundle.main — no relaunch needed.
+            .environmentObject(localization)
+            .environment(\.locale, localization.locale)
+            .id(localization.language.rawValue)
+            #endif
         }
     }
 }

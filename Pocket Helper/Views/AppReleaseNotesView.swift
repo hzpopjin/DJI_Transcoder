@@ -33,7 +33,7 @@ struct AppReleaseNotesView: View {
     private var releaseNotes: WhatsNew {
         WhatsNew(
             version: .init(stringLiteral: AppIntroduction.releaseVersion),
-            title: .init(text: .init("\(AppIdentity.displayName) \(AppIntroduction.releaseVersion)\n新功能")),
+            title: .init(text: .init(String(localized: "\(AppIdentity.displayName) \(AppIntroduction.releaseVersion)\nWhat's New"))),
             features: [
                 .init(
                     image: .init {
@@ -42,32 +42,32 @@ struct AppReleaseNotesView: View {
                             .frame(width: 44, height: 44)
                             .clipShape(.rect(cornerRadius: 10))
                     },
-                    title: "照片、视频与 Live Photo",
-                    subtitle: "视频转为 HEVC，照片转为 HEIF。支持 Live Photo，可分别调整压缩质量与动态部分分辨率。"
+                    title: .init(String(localized: "Photos, videos & Live Photos")),
+                    subtitle: .init(String(localized: "Videos become HEVC, photos become HEIF. Live Photos supported, with separate controls for compression quality and motion resolution."))
                 ),
                 .init(
                     image: .init(systemName: "camera.on.rectangle.fill", foregroundColor: Color("BrandBlue")),
-                    title: "发现 DJI 相簿新素材",
-                    subtitle: "完整照片授权后，检测 DJI Album 新素材；也能手动选择照片和视频，确认后开始转换。"
+                    title: .init(String(localized: "Finds new media in your DJI album")),
+                    subtitle: .init(String(localized: "With full photo access it detects new media in DJI Album; you can also pick photos and videos manually and confirm before converting."))
                 ),
                 .init(
                     image: .init(systemName: "list.bullet.rectangle.fill", foregroundColor: Color("BrandMediumBlue")),
-                    title: "进度与结果，一目了然",
-                    subtitle: .init("查看进度、暂停或继续队列，在「历史」查看结果。新副本保存在系统照片的「\(PhotoLibraryService.albumName)」相簿。")
+                    title: .init(String(localized: "Progress and results at a glance")),
+                    subtitle: .init(String(localized: "Watch progress, pause or resume the queue, and review results in History. New copies are saved to the \(PhotoLibraryService.albumName) album in Photos."))
                 ),
                 .init(
                     image: .init(systemName: "checkmark.shield.fill", foregroundColor: Color("BrandLightBlue")),
-                    title: "本机处理，原片由你决定",
-                    subtitle: "App 不上传素材。新副本保存并通过校验后，仍需你确认才会删除原片。iCloud 原片可能由系统联网下载。"
+                    title: .init(String(localized: "On-device processing, originals your call")),
+                    subtitle: .init(String(localized: "The app never uploads your media. Originals are deleted only after the new copy is saved, validated, and you confirm. iCloud originals may be downloaded by the system."))
                 )
             ],
             primaryAction: .init(
-                title: .init(isReplay ? "完成" : "开始使用"),
-                backgroundColor: Color(red: 18 / 255, green: 91 / 255, blue: 239 / 255),
+                title: .init(isReplay ? String(localized: "Done") : String(localized: "Get Started")),
+                backgroundColor: Color("BrandBlue"),
                 onDismiss: onFinish
             ),
             secondaryAction: .init(
-                title: "查看使用指南",
+                title: .init(String(localized: "View the User Guide")),
                 foregroundColor: Color("BrandBlue"),
                 action: .present { UsageGuideSheet() }
             )

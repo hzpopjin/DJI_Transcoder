@@ -3,10 +3,17 @@ import SwiftUI
 
 struct MessageCenterView: View {
     private enum Filter: String, CaseIterable, Identifiable {
-        case all = "全部"
-        case errors = "错误"
-        case warnings = "警告"
+        case all
+        case errors
+        case warnings
         var id: String { rawValue }
+        var title: String {
+            switch self {
+            case .all: String(localized: "All")
+            case .errors: String(localized: "Errors")
+            case .warnings: String(localized: "Warnings")
+            }
+        }
     }
 
     @Environment(\.dismiss) private var dismiss
@@ -26,14 +33,14 @@ struct MessageCenterView: View {
     var body: some View {
         NavigationStack {
             VStack(spacing: 0) {
-                Picker("筛选", selection: $filter) {
-                    ForEach(Filter.allCases) { Text($0.rawValue).tag($0) }
+                Picker("Filter", selection: $filter) {
+                    ForEach(Filter.allCases) { Text($0.title).tag($0) }
                 }
                 .pickerStyle(.segmented)
                 .padding()
 
                 if filteredMessages.isEmpty {
-                    ContentUnavailableView("没有消息", systemImage: "bell.slash")
+                    ContentUnavailableView("No Messages", systemImage: "bell.slash")
                         .frame(maxHeight: .infinity)
                 } else {
                     List(filteredMessages) { message in
@@ -45,14 +52,14 @@ struct MessageCenterView: View {
                     .listStyle(.plain)
                 }
             }
-            .navigationTitle("消息中心")
+            .navigationTitle("Notifications")
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("关闭") { dismiss() }
+                    Button("Close") { dismiss() }
                 }
                 ToolbarItem(placement: .primaryAction) {
                     if !messages.isEmpty {
-                        Button("清除", role: .destructive) {
+                        Button("Clear All", role: .destructive) {
                             messages.forEach(modelContext.delete)
                             try? modelContext.save()
                         }
@@ -108,7 +115,7 @@ private struct MessageRow: View {
                     .foregroundStyle(.tertiary)
             }
             if message.action != .none {
-                Button(message.action == .openSettings ? "打开设置" : "重新处理", action: action)
+                Button(message.action == .openSettings ? "Open Settings" : "Try Again", action: action)
                     .buttonStyle(.bordered)
             }
         }

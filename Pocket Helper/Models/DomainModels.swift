@@ -7,8 +7,8 @@ enum MediaScanWindow: Sendable {
 
     var title: String {
         switch self {
-        case .today: "今天"
-        case .recentSevenDays: "最近 7 天"
+        case .today: String(localized: "Today")
+        case .recentSevenDays: String(localized: "Last 7 Days")
         }
     }
 
@@ -27,16 +27,20 @@ enum AutoDetectionScope: String, Codable, CaseIterable, Identifiable, Sendable {
     case photos
     case videos
     case photosAndVideos
+    case off
 
     nonisolated var id: String { rawValue }
 
     nonisolated var title: String {
         switch self {
-        case .photos: "照片"
-        case .videos: "视频"
-        case .photosAndVideos: "照片和视频"
+        case .photos: String(localized: "Photos")
+        case .videos: String(localized: "Videos")
+        case .photosAndVideos: String(localized: "Photos and Videos")
+        case .off: String(localized: "Off")
         }
     }
+
+    nonisolated var isAutomaticEnabled: Bool { self != .off }
 
     nonisolated func includes(_ kind: MediaKind) -> Bool {
         switch self {
@@ -46,6 +50,8 @@ enum AutoDetectionScope: String, Codable, CaseIterable, Identifiable, Sendable {
             kind == .video
         case .photosAndVideos:
             true
+        case .off:
+            false
         }
     }
 }
@@ -59,9 +65,9 @@ enum MediaKind: String, Codable, CaseIterable, Identifiable, Sendable {
 
     var title: String {
         switch self {
-        case .photo: "照片"
-        case .video: "视频"
-        case .livePhoto: "Live Photo"
+        case .photo: String(localized: "Photo")
+        case .video: String(localized: "Video")
+        case .livePhoto: String(localized: "Live Photo")
         }
     }
 
@@ -90,18 +96,18 @@ enum ProcessingState: String, Codable, CaseIterable, Sendable {
 
     var title: String {
         switch self {
-        case .discovered: "已发现"
-        case .waitingForConfirmation: "等待确认"
-        case .queued: "等待处理"
-        case .downloading: "正在下载"
-        case .transcoding: "正在压缩"
-        case .validating: "正在校验"
-        case .saving: "正在保存"
-        case .readyToDelete: "可删除原片"
-        case .completed: "已完成"
-        case .paused: "已暂停"
-        case .skipped: "已跳过"
-        case .failed: "失败"
+        case .discovered: String(localized: "Found")
+        case .waitingForConfirmation: String(localized: "Awaiting Confirmation")
+        case .queued: String(localized: "Queued")
+        case .downloading: String(localized: "Downloading")
+        case .transcoding: String(localized: "Compressing")
+        case .validating: String(localized: "Validating")
+        case .saving: String(localized: "Saving")
+        case .readyToDelete: String(localized: "Ready to Delete Original")
+        case .completed: String(localized: "Completed")
+        case .paused: String(localized: "Paused")
+        case .skipped: String(localized: "Skipped")
+        case .failed: String(localized: "Failed")
         }
     }
 
@@ -123,9 +129,9 @@ enum VideoQuality: String, Codable, CaseIterable, Identifiable, Sendable {
 
     var title: String {
         switch self {
-        case .spaceSaving: "节省空间"
-        case .balanced: "均衡"
-        case .high: "高质量"
+        case .spaceSaving: String(localized: "Save Space")
+        case .balanced: String(localized: "Balanced")
+        case .high: String(localized: "High Quality")
         }
     }
 
@@ -220,9 +226,9 @@ enum PhotoQuality: String, Codable, CaseIterable, Identifiable, Sendable {
 
     var title: String {
         switch self {
-        case .spaceSaving: "节省空间"
-        case .balanced: "均衡"
-        case .high: "高质量"
+        case .spaceSaving: String(localized: "Save Space")
+        case .balanced: String(localized: "Balanced")
+        case .high: String(localized: "High Quality")
         }
     }
 
@@ -244,9 +250,9 @@ enum LiveMotionResolution: String, Codable, CaseIterable, Identifiable, Sendable
 
     var title: String {
         switch self {
-        case .original: "原始分辨率"
-        case .p1080: "最高 1080P"
-        case .p720: "最高 720P"
+        case .original: String(localized: "Original Resolution")
+        case .p1080: String(localized: "Up to 1080p")
+        case .p720: String(localized: "Up to 720p")
         }
     }
 
@@ -268,9 +274,9 @@ enum FilenameRule: String, Codable, CaseIterable, Identifiable, Sendable {
 
     var title: String {
         switch self {
-        case .originalWithSuffix: "原名加后缀"
-        case .automaticCounter: "自动编号"
-        case .customTemplate: "自定义模板"
+        case .originalWithSuffix: String(localized: "Original Name + Suffix")
+        case .automaticCounter: String(localized: "Automatic Numbering")
+        case .customTemplate: String(localized: "Custom Template")
         }
     }
 }
@@ -280,7 +286,7 @@ enum MessageSeverity: String, Codable, CaseIterable, Identifiable, Sendable {
     case error
 
     var id: String { rawValue }
-    var title: String { self == .error ? "错误" : "警告" }
+    var title: String { self == .error ? String(localized: "Error") : String(localized: "Warning") }
     var symbol: String { self == .error ? "exclamationmark.octagon.fill" : "exclamationmark.triangle.fill" }
 }
 
@@ -427,15 +433,15 @@ enum PipelineError: LocalizedError, Sendable {
 
     var errorDescription: String? {
         switch self {
-        case .permissionDenied: "需要完整的照片访问权限"
-        case .resourceMissing(let detail): "找不到原始资源：\(detail)"
-        case .downloadFailed(let detail): "下载原片失败：\(detail)"
-        case .unsupported(let detail): "暂不支持该素材：\(detail)"
-        case .transcodeFailed(let detail): "压缩失败：\(detail)"
-        case .validationFailed(let detail): "输出校验失败：\(detail)"
-        case .noSavings: "压缩后没有节省空间"
-        case .saveFailed(let detail): "保存到相册失败：\(detail)"
-        case .cancelled: "处理已取消"
+        case .permissionDenied: String(localized: "Full photo library access is required")
+        case .resourceMissing(let detail): String(localized: "Original resource not found: \(detail)")
+        case .downloadFailed(let detail): String(localized: "Failed to download the original: \(detail)")
+        case .unsupported(let detail): String(localized: "This media isn't supported: \(detail)")
+        case .transcodeFailed(let detail): String(localized: "Compression failed: \(detail)")
+        case .validationFailed(let detail): String(localized: "Output validation failed: \(detail)")
+        case .noSavings: String(localized: "No space saved after compression")
+        case .saveFailed(let detail): String(localized: "Failed to save to Photos: \(detail)")
+        case .cancelled: String(localized: "Processing canceled")
         }
     }
 }

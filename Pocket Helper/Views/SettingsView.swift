@@ -5,67 +5,70 @@ struct SettingsView: View {
     @EnvironmentObject private var coordinator: ProcessingCoordinator
     @State private var showsResetDetectionConfirmation = false
     @State private var introduction: IntroductionDestination?
+    #if DEBUG
+    @EnvironmentObject private var localization: LocalizationManager
+    #endif
 
     var body: some View {
         NavigationStack {
             Form {
                 Section {
-                    Picker("视频质量", selection: $settings.videoQuality) {
+                    Picker("Video Quality", selection: $settings.videoQuality) {
                         ForEach(VideoQuality.allCases) { Text($0.title).tag($0) }
                     }
-                    Picker("照片质量", selection: $settings.photoQuality) {
+                    Picker("Photo Quality", selection: $settings.photoQuality) {
                         ForEach(PhotoQuality.allCases) { Text($0.title).tag($0) }
                     }
-                    Picker("Live Photo 动态部分", selection: $settings.liveResolution) {
+                    Picker("Live Photo Motion", selection: $settings.liveResolution) {
                         ForEach(LiveMotionResolution.allCases) { Text($0.title).tag($0) }
                     }
                 } header: {
-                    Text("压缩质量")
+                    Text("Compression Quality")
                 } footer: {
-                    Text("均衡档基准：4K30 为 16 Mbps、1080P30 为 6 Mbps、720P30 为 2 Mbps；60 fps 提高 50%，120 fps 提高 100%。节省空间档为基准的 80%，高质量档为 125%。4K60/120 转换前会要求实验性确认。")
+                    Text("Balanced baseline: 16 Mbps for 4K30, 6 Mbps for 1080p30, 2 Mbps for 720p30; +50% at 60 fps, +100% at 120 fps. Save Space is 80% of baseline, High Quality is 125%. 4K60/120 requires experimental confirmation before converting.")
                 }
 
-                Section("文件名") {
-                    Picker("命名规则", selection: $settings.filenameRule) {
+                Section("File Names") {
+                    Picker("Naming Rule", selection: $settings.filenameRule) {
                         ForEach(FilenameRule.allCases) { Text($0.title).tag($0) }
                     }
                     switch settings.filenameRule {
                     case .originalWithSuffix:
-                        TextField("后缀", text: $settings.filenameSuffix)
+                        TextField("Suffix", text: $settings.filenameSuffix)
                             .textInputAutocapitalization(.never)
                     case .automaticCounter:
-                        LabeledContent("下一编号", value: String(format: "PH_%06d", settings.automaticCounter))
+                        LabeledContent("Next Number", value: String(format: "PH_%06d", settings.automaticCounter))
                     case .customTemplate:
-                        TextField("模板", text: $settings.filenameTemplate)
+                        TextField("Template", text: $settings.filenameTemplate)
                             .textInputAutocapitalization(.never)
-                        Text("可用：{original}、{date}、{time}、{counter}、{media}")
+                        Text("Available: {original}, {date}, {time}, {counter}, {media}")
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
 
-                    LabeledContent("预览", value: filenamePreview)
+                    LabeledContent("Preview", value: filenamePreview)
                         .lineLimit(1)
                 }
 
                 Section {
-                    Toggle("保存后提示删除原片", isOn: $settings.deleteOriginals)
+                    Toggle("Prompt to delete originals after saving", isOn: $settings.deleteOriginals)
                 } header: {
-                    Text("原片")
+                    Text("Originals")
                 } footer: {
-                    Text("\(AppIdentity.displayName) 不会静默删除。完成后需要先在 App 中确认，再通过 PhotoKit 的系统确认。")
+                    Text("\(AppIdentity.displayName) never deletes silently. After conversion you confirm in the app first, then again through PhotoKit's system confirmation.")
                 }
 
                 Section {
-                    Picker("自动检测", selection: $settings.autoDetectionScope) {
+                    Picker("Automatic Detection", selection: $settings.autoDetectionScope) {
                         ForEach(AutoDetectionScope.allCases) { scope in
                             Text(scope.title).tag(scope)
                         }
                     }
-                    Toggle("扫描后自动转换", isOn: $settings.autoConvert)
+                    Toggle("Auto-convert after scanning", isOn: $settings.autoConvert)
                     Button {
                         showsResetDetectionConfirmation = true
                     } label: {
-                        Label("重置检测最近 7 天", systemImage: "arrow.counterclockwise")
+                        Label("Rescan Last 7 Days", systemImage: "arrow.counterclockwise")
                     }
                     .disabled(coordinator.isScanning || coordinator.isProcessing)
                     .popover(
@@ -74,18 +77,18 @@ struct SettingsView: View {
                         arrowEdge: .bottom
                     ) {
                         VStack(alignment: .leading, spacing: 16) {
-                            Text("重新检测最近 7 天？")
+                            Text("Rescan the last 7 days?")
                                 .font(.headline)
-                            Text("只检查 DJI Album 中没有处理记录的\(settings.autoDetectionScope.title)；照片选项包含普通照片和 Live Photo。")
+                            Text("Only checks DJI Album for \(settings.autoDetectionScope.title) with no processing record; the Photos option includes regular photos and Live Photos.")
                                 .font(.subheadline)
                                 .foregroundStyle(.secondary)
                                 .fixedSize(horizontal: false, vertical: true)
                             HStack {
-                                Button("取消", role: .cancel) {
+                                Button("Cancel", role: .cancel) {
                                     showsResetDetectionConfirmation = false
                                 }
                                 Spacer()
-                                Button("开始检测") {
+                                Button("Start Scan") {
                                     showsResetDetectionConfirmation = false
                                     Task { await coordinator.resetDetectionAndScanRecentWeek() }
                                 }
@@ -97,54 +100,71 @@ struct SettingsView: View {
                         .presentationCompactAdaptation(.popover)
                     }
                 } header: {
-                    Text("检测范围")
+                    Text("Detection Scope")
                 } footer: {
-                    Text("照片包含普通照片和 Live Photo。首次检测从当天零点开始，之后只检测上次检测后新增的素材；开启自动转换后，新发现的 DJI 素材会直接加入处理队列。重置检测临时扩大到最近 7 天。")
+                    Text("Photos includes regular photos and Live Photos. The first scan starts at midnight today; afterwards only media added since the last scan is detected. With auto-convert on, newly found DJI media goes straight into the queue. Off disables automatic detection, so use Scan to check for new media. Rescan temporarily widens the window to the last 7 days.")
                 }
 
                 Section {
-                    Label("媒体仅在本机处理", systemImage: "lock.shield")
+                    Label("Media is processed on this device only", systemImage: "lock.shield")
                     if #available(iOS 26.0, *) {
                         LabeledContent {
-                            Text("支持")
+                            Text("Supported")
                                 .foregroundStyle(.green)
                         } label: {
-                            Label("后台处理", systemImage: "iphone.gen3.radiowaves.left.and.right")
+                            Label("Background Processing", systemImage: "iphone.gen3.radiowaves.left.and.right")
                         }
                     } else {
                         LabeledContent {
-                            Text("不支持")
+                            Text("Not Supported")
                                 .foregroundStyle(.secondary)
                         } label: {
-                            Label("后台处理", systemImage: "iphone")
+                            Label("Background Processing", systemImage: "iphone")
                         }
                     }
                 } header: {
-                    Text("隐私与后台")
+                    Text("Privacy & Background")
                 } footer: {
-                    Text("持续后台转换需要 iOS 26 或更高版本；iOS 18–25 仍可在 App 前台完成转换。")
+                    Text("Continued background conversion requires iOS 26 or later; on iOS 18–25 conversion still completes while the app is in the foreground.")
                 }
 
-                Section("关于") {
-                    LabeledContent("版本", value: "\(AppIntroduction.installedVersion) (\(AppIntroduction.installedBuild))")
+                Section("About") {
+                    LabeledContent("Version", value: "\(AppIntroduction.installedVersion) (\(AppIntroduction.installedBuild))")
                     Button {
                         introduction = .welcome
                     } label: {
-                        Label("使用指南", systemImage: "book.closed")
+                        Label("User Guide", systemImage: "book.closed")
                     }
                     Button {
                         introduction = .whatsNew
                     } label: {
-                        Label("What’s New · 版本亮点", systemImage: "sparkles")
+                        Label("What’s New", systemImage: "sparkles")
                     }
                     NavigationLink {
                         PrivacyPolicyView()
                     } label: {
-                        Label("隐私政策", systemImage: "hand.raised")
+                        Label("Privacy Policy", systemImage: "hand.raised")
                     }
                 }
+
+                #if DEBUG
+                Section {
+                    Toggle("Simulate First-Launch Permission Screen", isOn: $coordinator.debugSimulateNotDetermined)
+                    Picker("App Language", selection: debugLanguage) {
+                        ForEach(LocalizationManager.Language.allCases) { Text($0.title).tag($0) }
+                    }
+                    .pickerStyle(.segmented)
+                    Button("Reset First-Run State", role: .destructive) {
+                        resetFirstRunState()
+                    }
+                } header: {
+                    Text("Developer")
+                } footer: {
+                    Text("Debug builds only. Replays app-level first-run UI; the real photo permission can only be reset in system Settings or via simctl. Language changes apply immediately across the app.")
+                }
+                #endif
             }
-            .navigationTitle("设置")
+            .navigationTitle("Settings")
             .sheet(item: $introduction) { destination in
                 AppIntroductionView(destination: destination, isReplay: true) {
                     introduction = nil
@@ -165,4 +185,21 @@ struct SettingsView: View {
         )
         return "\(stem).mov"
     }
+
+    #if DEBUG
+    private var debugLanguage: Binding<LocalizationManager.Language> {
+        Binding(
+            get: { localization.language },
+            set: { localization.select($0) }
+        )
+    }
+
+    private func resetFirstRunState() {
+        UserDefaults.standard.removeObject(forKey: AppIntroduction.completedGuideKey)
+        UserDefaults.standard.removeObject(forKey: AppIntroduction.seenReleaseKey)
+        settings.completedInitialScan = false
+        settings.automaticScanCheckpoint = AutomaticScanCheckpoint()
+        settings.lastAutomaticDetectionDate = nil
+    }
+    #endif
 }

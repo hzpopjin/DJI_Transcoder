@@ -16,11 +16,11 @@ struct ContentView: View {
         ZStack(alignment: .top) {
             TabView {
                 DashboardView()
-                    .tabItem { Label("转换", systemImage: "arrow.trianglehead.2.clockwise.rotate.90") }
+                    .tabItem { Label("Convert", systemImage: "arrow.trianglehead.2.clockwise.rotate.90") }
                 HistoryView()
-                    .tabItem { Label("历史", systemImage: "clock.arrow.trianglehead.counterclockwise.rotate.90") }
+                    .tabItem { Label("History", systemImage: "clock.arrow.trianglehead.counterclockwise.rotate.90") }
                 SettingsView()
-                    .tabItem { Label("设置", systemImage: "gearshape") }
+                    .tabItem { Label("Settings", systemImage: "gearshape") }
             }
 
             if let banner = messageCenter.banner {
@@ -68,41 +68,41 @@ struct ContentView: View {
                 .interactiveDismissDisabled()
         }
         .alert(
-            "删除 \(coordinator.readyToDeleteCount) 个原片？",
+            "Delete \(coordinator.readyToDeleteCount) Originals?",
             isPresented: $showsDeleteConfirmation
         ) {
-            Button("删除原片", role: .destructive) {
+            Button("Delete Originals", role: .destructive) {
                 Task { await coordinator.deleteReadyOriginals() }
             }
-            Button("保留原片", role: .cancel) {
+            Button("Keep Originals", role: .cancel) {
                 coordinator.keepReadyOriginals()
             }
         } message: {
-            Text("压缩结果已经保存并通过校验。PhotoKit 还会显示一次系统确认。")
+            Text("The compressed results are saved and validated. PhotoKit will show one more system confirmation.")
         }
         .alert(
             coordinator.experimentalVideoConfirmation.map {
-                "4K\($0.frameRateMode) 实验性转换"
-            } ?? "高帧率实验性转换",
+                "4K\($0.frameRateMode) Experimental Conversion"
+            } ?? "High-Frame-Rate Experimental Conversion",
             isPresented: Binding(
                 get: { coordinator.experimentalVideoConfirmation != nil },
                 set: { if !$0 { coordinator.declineExperimentalVideoConversion() } }
             )
         ) {
-            Button("继续实验性转换") {
+            Button("Continue Experimental Conversion") {
                 coordinator.confirmExperimentalVideoConversion()
             }
-            Button("暂不转换", role: .cancel) {
+            Button("Don't Convert", role: .cancel) {
                 coordinator.declineExperimentalVideoConversion()
             }
         } message: {
             if let confirmation = coordinator.experimentalVideoConfirmation {
-                Text("\(confirmation.filename) 将保留约 \(confirmation.frameRateMode) fps，并以约 \(String(format: "%.0f", confirmation.targetBitrate / 1_000_000)) Mbps 转换。4K 高帧率输出取决于设备的 HEVC 编码能力，可能失败或耗时较长。")
+                Text("\(confirmation.filename) will keep about \(confirmation.frameRateMode) fps and convert at about \(String(format: "%.0f", confirmation.targetBitrate / 1_000_000)) Mbps. 4K high-frame-rate output depends on the device's HEVC encoding capability and may fail or take longer.")
             }
         }
         .overlay(alignment: .topTrailing) {
             if messages.contains(where: { !$0.isRead }) {
-                Color.clear.frame(width: 1, height: 1).accessibilityLabel("有未读消息")
+                Color.clear.frame(width: 1, height: 1).accessibilityLabel("Unread messages")
             }
         }
     }

@@ -44,7 +44,12 @@ final class MediaJob {
         }
     }
 
-    var savedBytes: Int64 { max(0, originalBytes - outputBytes) }
+    /// Size reduction of successfully saved copies, not reclaimed device storage.
+    var savedBytes: Int64 {
+        guard state == .completed || state == .readyToDelete,
+              outputLocalIdentifier != nil, outputBytes > 0 else { return 0 }
+        return max(0, originalBytes - outputBytes)
+    }
 }
 
 @Model

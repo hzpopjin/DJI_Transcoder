@@ -1,5 +1,14 @@
 # Pocket Helper 上架前检查
 
+## 2026-09-14 补充：出口合规声明
+
+- 检查主应用、共享代码、实时活动扩展和锁定的 WhatsNewKit 2.2.1 源码及 Package.swift，未发现自行实现或随 App 分发的加密算法；WhatsNewKit 无额外第三方依赖。媒体转换使用 Apple 媒体框架，iCloud 原片下载通过 PhotoKit，隐私政策仅加载离线 HTML。
+- 按当前实现，App Store Connect 所列算法选项对应「不属于上述的任意一种算法」。在主应用与扩展的 Info.plist 添加布尔值 `ITSAppUsesNonExemptEncryption = false`，声明不使用非豁免加密。
+- 未填写 `ITSEncryptionExportComplianceCode`：该字段仅用于需要文档且已获得 Apple 审核代码的情形，当前无此代码，也不需要编造证明。
+- 此声明随重新构建、上传的新版本生效，不会修改已经上传的构建。后续如引入自带加密实现或相关 SDK，应重新核对声明。
+- 依据：[Apple 出口合规说明](https://developer.apple.com/documentation/security/complying-with-encryption-export-regulations)。
+- 同步实时活动扩展 Debug/Release 构建号至主应用现有的 `260914.1`，修复构建时发现的父应用与扩展版本不一致问题。验证日志：`/tmp/pockethelper-export-compliance-release-final.log`。
+
 ## 2026-09-14 补充：App 名称本地化
 
 - 简体、繁体中文应用语言均显示用户指定的「口袋相机助手」，英文与未支持语言回退为「Pocket Helper」。主应用和实时活动扩展通过 `InfoPlist.strings` 本地化系统名称；应用内标题、引导、WhatsNewKit、提示和离线隐私政策使用同一名称。

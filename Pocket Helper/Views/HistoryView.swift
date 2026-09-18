@@ -14,7 +14,7 @@ struct HistoryView: View {
         NavigationStack {
             List {
                 if historyJobs.isEmpty {
-                    ContentUnavailableView("还没有历史记录", systemImage: "clock")
+                    ContentUnavailableView("No History Yet", systemImage: "clock")
                 } else {
                     ForEach(historyJobs) { job in
                         HStack(alignment: .center, spacing: 16) {
@@ -34,7 +34,7 @@ struct HistoryView: View {
                                 HStack(spacing: 8) {
                                     Label(job.state.title, systemImage: job.mediaKind.symbol)
                                     if job.savedBytes > 0 {
-                                        Text("节省 \(AppFormatters.byteString(job.savedBytes))")
+                                        Text("Size reduced by \(AppFormatters.byteString(job.savedBytes))")
                                     }
                                 }
                                 .font(.caption)
@@ -53,11 +53,11 @@ struct HistoryView: View {
                         .contentShape(.rect)
                         .swipeActions(edge: .trailing, allowsFullSwipe: false) {
                             if [.failed, .paused, .skipped].contains(job.state) {
-                                Button("重置") {
+                                Button("Reset") {
                                     coordinator.resetJob(jobIdentifier: job.sourceLocalIdentifier)
                                 }
                                 .tint(.orange)
-                                Button("移除", role: .destructive) {
+                                Button("Remove", role: .destructive) {
                                     coordinator.removeJob(jobIdentifier: job.sourceLocalIdentifier)
                                 }
                             }
@@ -69,24 +69,24 @@ struct HistoryView: View {
             .safeAreaInset(edge: .bottom) {
                 Color.clear.frame(height: 72)
             }
-            .navigationTitle("历史")
+            .navigationTitle("History")
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button(role: .destructive) {
                         showsClearHistoryConfirmation = true
                     } label: {
-                        Label("清空", systemImage: "trash")
+                        Label("Clear", systemImage: "trash")
                     }
                     .disabled(historyJobs.isEmpty)
                 }
             }
-            .alert("清空历史记录？", isPresented: $showsClearHistoryConfirmation) {
-                Button("取消", role: .cancel) {}
-                Button("清空", role: .destructive) {
+            .alert("Clear history?", isPresented: $showsClearHistoryConfirmation) {
+                Button("Cancel", role: .cancel) {}
+                Button("Clear", role: .destructive) {
                     coordinator.clearHistory()
                 }
             } message: {
-                Text("只清除 App 内的历史记录，不会删除系统相册中的照片或视频。")
+                Text("This clears in-app history only; it doesn't delete photos or videos from your system library.")
             }
         }
     }

@@ -8,17 +8,17 @@ struct PrivacyPolicyView: View {
                 LocalPrivacyWebView(url: url)
             } else {
                 ContentUnavailableView {
-                    Label("暂时无法显示隐私政策", systemImage: "doc.text")
+                    Label("Privacy Policy Unavailable", systemImage: "doc.text")
                 } description: {
-                    Text("请联系 service@randomdance.cn 获取隐私政策。")
+                    Text("Contact service@randomdance.cn to get the privacy policy.")
                 } actions: {
                     if let emailURL = URL(string: "mailto:service@randomdance.cn") {
-                        Link("联系开发者", destination: emailURL)
+                        Link("Contact Developer", destination: emailURL)
                     }
                 }
             }
         }
-        .navigationTitle("隐私政策")
+        .navigationTitle("Privacy Policy")
         .navigationBarTitleDisplayMode(.inline)
     }
 }

@@ -8,6 +8,39 @@ final class QueueResetTests: XCTestCase {
     // Keep observable services alive for the test host's lifetime, as in AppSettingsDefaultsTests.
     private static var retainedFixtures: [Fixture] = []
 
+    func testSizeReductionExcludesUnfinishedAndUnsavedJobs() throws {
+        let fixture = try makeFixture()
+        let job = fixture.insert(.queued)
+        XCTAssertEqual(job.savedBytes, 0)
+        job.outputLocalIdentifier = "saved-output"
+        job.outputBytes = 400
+        for state in [ProcessingState.queued, .paused, .failed, .skipped] {
+            job.state = state
+            XCTAssertEqual(job.savedBytes, 0)
+        }
+        for state in [ProcessingState.readyToDelete, .completed] {
+            job.state = state
+            XCTAssertEqual(job.savedBytes, 600)
+        }
+        job.outputLocalIdentifier = nil
+        XCTAssertEqual(job.savedBytes, 0)
+        job.outputLocalIdentifier = "saved-output"
+        job.outputBytes = 0
+        XCTAssertEqual(job.savedBytes, 0)
+    }
+
+    func testSingleRemovalWithAlreadyCleanedFilesPersistsDeletion() throws {
+        let fixture = try makeFixture()
+        let removed = fixture.insert(.failed)
+        let retained = fixture.insert(.completed)
+        let retainedID = retained.sourceLocalIdentifier
+        try fixture.context.save()
+        fixture.coordinator.removeJob(jobIdentifier: removed.sourceLocalIdentifier)
+        let reader = ModelContext(fixture.container)
+        XCTAssertEqual(try reader.fetch(FetchDescriptor<MediaJob>()).map(\.sourceLocalIdentifier), [retainedID])
+        XCTAssertEqual(try reader.fetchCount(FetchDescriptor<AppMessage>()), 0)
+    }
+
     func testKeepingOriginalsPersistsCompletionAndSurvivesQueueReset() throws {
         let fixture = try makeFixture()
         let ready = fixture.insert(.readyToDelete)

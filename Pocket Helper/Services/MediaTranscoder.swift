@@ -133,7 +133,7 @@ actor MediaTranscoder {
     ) async throws -> TranscodeResult {
         let startedAt = Date()
         guard let pairedInput = media.pairedVideoURL else {
-            throw PipelineError.resourceMissing("Live Photo 动态资源")
+            throw PipelineError.resourceMissing(String(localized: "Live Photo motion resource"))
         }
         let identifier = UUID().uuidString
         let photoOutput = media.primaryURL.deletingLastPathComponent().appendingPathComponent("live-output.HEIC")
@@ -169,7 +169,7 @@ actor MediaTranscoder {
         let outputBytes = try fileSize(photoOutput) + fileSize(videoOutput)
         let warnings = outputBytes < originalBytes
             ? []
-            : ["Live Photo 输出未减小，但已保留并保存完整的静态与动态配对资源。"]
+            : [String(localized: "The Live Photo output didn't shrink, but the full still and motion paired resources were preserved and saved.")]
         PocketLog.performance(
             "Live Photo 转码",
             durationMilliseconds: Self.elapsedMilliseconds(since: startedAt),
@@ -199,7 +199,7 @@ actor MediaTranscoder {
                 1,
                 nil
               ) else {
-            throw PipelineError.transcodeFailed("无法创建 HEIF 编码器")
+            throw PipelineError.transcodeFailed(String(localized: "Couldn't create the HEIF encoder"))
         }
 
         var properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any] ?? [:]
@@ -226,7 +226,7 @@ actor MediaTranscoder {
             }
         }
         guard CGImageDestinationFinalize(destination) else {
-            throw PipelineError.transcodeFailed("HEIF 写入失败")
+            throw PipelineError.transcodeFailed(String(localized: "HEIF write failed"))
         }
     }
 
@@ -247,7 +247,7 @@ actor MediaTranscoder {
         )
         let (asset, videoTrack) = try await makeExportComposition(sourceAsset: sourceAsset)
         guard let session = AVAssetExportSession(asset: asset, presetName: AVAssetExportPresetHEVCHighestQuality) else {
-            throw PipelineError.unsupported("设备不支持 HEVC 导出")
+            throw PipelineError.unsupported(String(localized: "This device doesn't support HEVC export"))
         }
         let duration = try await sourceAsset.load(.duration)
         let targetBytes = Int64(max(1, CMTimeGetSeconds(duration)) * profile.targetBitrate / 8)
@@ -317,7 +317,7 @@ actor MediaTranscoder {
         maximumSize: CGSize?
     ) async throws -> VideoEncodingProfile {
         guard let track = try await sourceAsset.loadTracks(withMediaType: .video).first else {
-            throw PipelineError.unsupported("素材没有可转换的视频轨道")
+            throw PipelineError.unsupported(String(localized: "The media has no convertible video track"))
         }
         let naturalSize = try await track.load(.naturalSize)
         let transform = try await track.load(.preferredTransform)
@@ -366,7 +366,7 @@ actor MediaTranscoder {
                 withMediaType: .video,
                 preferredTrackID: kCMPersistentTrackID_Invalid
               ) else {
-            throw PipelineError.unsupported("素材没有可转换的视频轨道")
+            throw PipelineError.unsupported(String(localized: "The media has no convertible video track"))
         }
         let duration = try await sourceAsset.load(.duration)
         try compositionVideo.insertTimeRange(

@@ -34,6 +34,6 @@ struct BannerView: View {
             .shadow(color: .black.opacity(0.12), radius: 18, y: 7)
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("\(message.severity.title)：\(message.title)。\(message.details)")
+        .accessibilityLabel(String(localized: "\(message.severity.title): \(message.title). \(message.details)"))
     }
 }

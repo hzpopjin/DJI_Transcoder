@@ -102,7 +102,7 @@ final class PhotoLibraryService: NSObject {
                 do {
                     try handleToClose.close()
                 } catch {
-                    closeError = PipelineError.downloadFailed("临时文件关闭失败")
+                    closeError = PipelineError.downloadFailed(String(localized: "Failed to close the temporary file"))
                 }
             }
             guard let continuationToResume else { return }
@@ -212,7 +212,8 @@ final class PhotoLibraryService: NSObject {
             }
             guard !excluded.contains(asset.localIdentifier) else { return }
 
-            let bytes = resources.reduce(Int64(0)) { $0 + Self.resourceSize($1) }
+            let sizes = resources.map { Self.resourceSize($0) }
+            let bytes = sizes.allSatisfy { $0 > 0 } ? sizes.reduce(Int64(0), +) : 0
             descriptors.append(MediaAssetDescriptor(asset: asset, resource: primary, estimatedBytes: bytes, source: .dji))
         }
         PocketLog.info("自动扫描完成，发现待处理素材=\(descriptors.count)，已记录当前素材=\(observedIdentifiers.count)")
@@ -241,7 +242,8 @@ final class PhotoLibraryService: NSObject {
             }
             let resources = PHAssetResource.assetResources(for: asset)
             guard let primary = Self.primaryResource(from: resources, for: asset) else { return }
-            let bytes = resources.reduce(Int64(0)) { $0 + Self.resourceSize($1) }
+            let sizes = resources.map { Self.resourceSize($0) }
+            let bytes = sizes.allSatisfy { $0 > 0 } ? sizes.reduce(Int64(0), +) : 0
             let source: MediaSource = djiIDs.contains(asset.localIdentifier) || Self.looksLikeDJI(filename: primary.originalFilename)
                 ? .dji
                 : .other
@@ -324,7 +326,7 @@ final class PhotoLibraryService: NSObject {
         var pairedURL: URL?
         if descriptor.kind == .livePhoto {
             guard let paired = resources.first(where: { [.pairedVideo, .fullSizePairedVideo].contains($0.type) }) else {
-                throw PipelineError.resourceMissing("Live Photo 动态资源")
+                throw PipelineError.resourceMissing(String(localized: "Live Photo motion resource"))
             }
             let url = directory.appendingPathComponent(Self.safeResourceName(paired))
             try await write(paired, to: url) { value in
@@ -361,7 +363,7 @@ final class PhotoLibraryService: NSObject {
         }
         guard let identifier = placeholder?.localIdentifier,
               let created = PHAssetCollection.fetchAssetCollections(withLocalIdentifiers: [identifier], options: nil).firstObject else {
-            throw PipelineError.saveFailed("无法创建专用相簿")
+            throw PipelineError.saveFailed(String(localized: "Couldn't create the dedicated album"))
         }
         outputAlbum = created
     }
@@ -372,12 +374,19 @@ final class PhotoLibraryService: NSObject {
         filenames: (primary: String, paired: String?)
     ) async throws -> String {
         PocketLog.info("准备保存输出：\(filenames.primary)")
-        try await ensureOutputAlbum()
-        guard let album = outputAlbum ?? fetchOutputAlbum() else {
-            throw PipelineError.saveFailed("找不到专用相簿")
+        let album: PHAssetCollection?
+        if authorizationStatus == .limited {
+            // Limited access permits asset creation, but not user album access.
+            album = nil
+        } else {
+            try await ensureOutputAlbum()
+            guard let existing = outputAlbum ?? fetchOutputAlbum() else {
+                throw PipelineError.saveFailed(String(localized: "Dedicated album not found"))
+            }
+            album = existing
         }
         if downloaded.descriptor.kind == .livePhoto, result.pairedVideoURL == nil {
-            throw PipelineError.resourceMissing("Live Photo 动态输出")
+            throw PipelineError.resourceMissing(String(localized: "Live Photo motion output"))
         }
 
         var placeholder: PHObjectPlaceholder?
@@ -419,12 +428,12 @@ final class PhotoLibraryService: NSObject {
             }
 
             placeholder = request.placeholderForCreatedAsset
-            if let placeholder {
+            if let placeholder, let album {
                 PHAssetCollectionChangeRequest(for: album)?.addAssets([placeholder] as NSArray)
             }
         }
         guard let identifier = placeholder?.localIdentifier else {
-            throw PipelineError.saveFailed("PhotoKit 未返回输出标识")
+            throw PipelineError.saveFailed(String(localized: "PhotoKit didn't return an output identifier"))
         }
         if downloaded.descriptor.kind == .livePhoto {
             do {
@@ -437,13 +446,16 @@ final class PhotoLibraryService: NSObject {
                 throw error
             }
         }
+        var knownOutputs = Set(UserDefaults.standard.stringArray(forKey: "PocketHelper.savedOutputIdentifiers") ?? [])
+        knownOutputs.insert(identifier)
+        UserDefaults.standard.set(Array(knownOutputs), forKey: "PocketHelper.savedOutputIdentifiers")
         PocketLog.info("输出保存成功：\(filenames.primary)，asset=\(identifier)")
         return identifier
     }
 
     func validateSavedOutput(identifier: String, kind: MediaKind) throws {
         guard let asset = PHAsset.fetchAssets(withLocalIdentifiers: [identifier], options: nil).firstObject else {
-            throw PipelineError.validationFailed("压缩输出已不存在，请重新转换后再删除原片")
+            throw PipelineError.validationFailed(String(localized: "The compressed output no longer exists. Convert again before deleting the original."))
         }
 
         let resources = PHAssetResource.assetResources(for: asset)
@@ -452,19 +464,19 @@ final class PhotoLibraryService: NSObject {
             guard asset.mediaType == .image,
                   !asset.mediaSubtypes.contains(.photoLive),
                   resources.contains(where: { [.photo, .fullSizePhoto].contains($0.type) }) else {
-                throw PipelineError.validationFailed("压缩输出的照片资源无法核验，请重新转换后再删除原片")
+                throw PipelineError.validationFailed(String(localized: "The compressed output's photo resource can't be verified. Convert again before deleting the original."))
             }
         case .video:
             guard asset.mediaType == .video,
                   resources.contains(where: { [.video, .fullSizeVideo].contains($0.type) }) else {
-                throw PipelineError.validationFailed("压缩输出的视频资源无法核验，请重新转换后再删除原片")
+                throw PipelineError.validationFailed(String(localized: "The compressed output's video resource can't be verified. Convert again before deleting the original."))
             }
         case .livePhoto:
             guard asset.mediaType == .image,
                   asset.mediaSubtypes.contains(.photoLive),
                   resources.contains(where: { [.photo, .fullSizePhoto].contains($0.type) }),
                   resources.contains(where: { [.pairedVideo, .fullSizePairedVideo].contains($0.type) }) else {
-                throw PipelineError.validationFailed("压缩输出的 Live Photo 配对资源无法核验，请重新转换后再删除原片")
+                throw PipelineError.validationFailed(String(localized: "The compressed output's Live Photo paired resource can't be verified. Convert again before deleting the original."))
             }
         }
         PocketLog.debug("已重新核验压缩输出资源，类型=\(kind.rawValue)")
@@ -480,10 +492,20 @@ final class PhotoLibraryService: NSObject {
         PocketLog.info("原片删除完成，数量=\(assets.count)")
     }
 
-    func cleanupTemporaryFiles(for identifier: String) {
+    @discardableResult
+    func cleanupTemporaryFiles(for identifier: String) -> Error? {
         let base = FileManager.default.temporaryDirectory.appendingPathComponent("PocketHelper", isDirectory: true)
         let directory = base.appendingPathComponent(FilenameGenerator.sanitize(identifier), isDirectory: true)
-        try? FileManager.default.removeItem(at: directory)
+        do {
+            try FileManager.default.removeItem(at: directory)
+            return nil
+        } catch CocoaError.fileNoSuchFile {
+            // Successful jobs normally already removed their working directory.
+            return nil
+        } catch {
+            PocketLog.error("临时文件清理失败：\(error.localizedDescription)")
+            return error
+        }
     }
 
     private func write(_ resource: PHAssetResource, to url: URL, progress: @escaping (Double) -> Void) async throws {
@@ -498,7 +520,7 @@ final class PhotoLibraryService: NSObject {
                 try Task.checkCancellation()
                 try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
                     guard FileManager.default.createFile(atPath: url.path, contents: nil) else {
-                        continuation.resume(throwing: PipelineError.downloadFailed("无法创建临时文件"))
+                        continuation.resume(throwing: PipelineError.downloadFailed(String(localized: "Couldn't create the temporary file")))
                         return
                     }
                     let fileHandle: FileHandle
@@ -542,12 +564,14 @@ final class PhotoLibraryService: NSObject {
     }
 
     private func fetchOutputAlbum() -> PHAssetCollection? {
+        guard authorizationStatus == .authorized else { return nil }
         let options = PHFetchOptions()
         options.predicate = NSPredicate(format: "title = %@", Self.albumName)
         return PHAssetCollection.fetchAssetCollections(with: .album, subtype: .any, options: options).firstObject
     }
 
     private func fetchSourceAlbum() -> PHAssetCollection? {
+        guard authorizationStatus == .authorized else { return nil }
         let collections = PHAssetCollection.fetchAssetCollections(with: .album, subtype: .any, options: nil)
         var match: PHAssetCollection?
         collections.enumerateObjects { collection, _, stop in
@@ -560,10 +584,12 @@ final class PhotoLibraryService: NSObject {
     }
 
     private func outputAssetIdentifiers() -> Set<String> {
-        guard let album = outputAlbum ?? fetchOutputAlbum() else { return [] }
+        let knownOutputs = Set(UserDefaults.standard.stringArray(forKey: "PocketHelper.savedOutputIdentifiers") ?? [])
+        guard authorizationStatus == .authorized,
+              let album = outputAlbum ?? fetchOutputAlbum() else { return knownOutputs }
         outputAlbum = album
         let assets = PHAsset.fetchAssets(in: album, options: nil)
-        var identifiers = Set<String>()
+        var identifiers = knownOutputs
         assets.enumerateObjects { asset, _, _ in
             identifiers.insert(asset.localIdentifier)
         }
@@ -586,7 +612,7 @@ final class PhotoLibraryService: NSObject {
                 if success {
                     continuation.resume()
                 } else {
-                    continuation.resume(throwing: error ?? PipelineError.saveFailed("未知的 PhotoKit 错误"))
+                    continuation.resume(throwing: error ?? PipelineError.saveFailed(String(localized: "Unknown PhotoKit error")))
                 }
             }
         }
@@ -595,12 +621,12 @@ final class PhotoLibraryService: NSObject {
     private func validateSavedLivePhoto(identifier: String) throws {
         guard let asset = PHAsset.fetchAssets(withLocalIdentifiers: [identifier], options: nil).firstObject,
               asset.mediaSubtypes.contains(.photoLive) else {
-            throw PipelineError.saveFailed("PhotoKit 未将输出识别为 Live Photo")
+            throw PipelineError.saveFailed(String(localized: "PhotoKit didn't recognize the output as a Live Photo"))
         }
         let resources = PHAssetResource.assetResources(for: asset)
         guard resources.contains(where: { [.photo, .fullSizePhoto].contains($0.type) }),
               resources.contains(where: { [.pairedVideo, .fullSizePairedVideo].contains($0.type) }) else {
-            throw PipelineError.saveFailed("Live Photo 保存后缺少静态或动态配对资源")
+            throw PipelineError.saveFailed(String(localized: "Live Photo is missing its still or motion paired resource after saving"))
         }
         PocketLog.info("Live Photo 保存校验通过：asset=\(identifier)")
     }

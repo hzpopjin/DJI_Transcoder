@@ -42,7 +42,7 @@ final class ModelContainerController: ObservableObject {
         }
     }
 
-    nonisolated static let userFacingErrorMessage = "本机记录暂时无法打开。请检查设备存储空间后重试；已有记录不会被自动删除。"
+    nonisolated static let userFacingErrorMessage = String(localized: "Local records can't be opened right now. Check your device storage and try again; existing records won't be deleted automatically.")
 }
 
 struct DatabaseRecoveryView: View {
@@ -51,11 +51,11 @@ struct DatabaseRecoveryView: View {
 
     var body: some View {
         ContentUnavailableView {
-            Label("无法打开本机记录", systemImage: "externaldrive.badge.exclamationmark")
+            Label("Can't Open Local Records", systemImage: "externaldrive.badge.exclamationmark")
         } description: {
             Text(message)
         } actions: {
-            Button("重试", action: retry)
+            Button("Retry", action: retry)
                 .buttonStyle(.borderedProminent)
         }
         .padding(24)

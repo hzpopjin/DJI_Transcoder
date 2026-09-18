@@ -10,10 +10,10 @@ struct MetadataValidator {
     nonisolated func validatePhoto(sourceURL: URL, outputURL: URL, expectsMatchingDimensions: Bool = true) throws {
         guard let source = CGImageSourceCreateWithURL(sourceURL as CFURL, nil),
               let output = CGImageSourceCreateWithURL(outputURL as CFURL, nil) else {
-            throw PipelineError.validationFailed("无法读取照片容器")
+            throw PipelineError.validationFailed(String(localized: "Can't read the photo container"))
         }
         guard let outputType = CGImageSourceGetType(output), UTType(outputType as String)?.conforms(to: .heic) == true else {
-            throw PipelineError.validationFailed("输出不是 HEIF/HEIC")
+            throw PipelineError.validationFailed(String(localized: "Output is not HEIF/HEIC"))
         }
         let sourceProperties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any] ?? [:]
         let outputProperties = CGImageSourceCopyPropertiesAtIndex(output, 0, nil) as? [CFString: Any] ?? [:]
@@ -23,13 +23,13 @@ struct MetadataValidator {
             let outputWidth = Self.number(outputProperties[kCGImagePropertyPixelWidth])?.intValue
             let outputHeight = Self.number(outputProperties[kCGImagePropertyPixelHeight])?.intValue
             guard sourceWidth == outputWidth, sourceHeight == outputHeight else {
-                throw PipelineError.validationFailed("照片像素尺寸发生变化")
+                throw PipelineError.validationFailed(String(localized: "Photo pixel dimensions changed"))
             }
         }
 
         for key in [kCGImagePropertyExifDictionary, kCGImagePropertyTIFFDictionary, kCGImagePropertyGPSDictionary] {
             if sourceProperties[key] != nil, outputProperties[key] == nil {
-                throw PipelineError.validationFailed("缺少关键照片元数据")
+                throw PipelineError.validationFailed(String(localized: "Key photo metadata is missing"))
             }
         }
         try Self.validatePhotoMetadata(source: sourceProperties, output: outputProperties)
@@ -43,14 +43,14 @@ struct MetadataValidator {
             let sourceAuxiliary = CGImageSourceCopyAuxiliaryDataInfoAtIndex(source, 0, auxiliaryType)
             let outputAuxiliary = CGImageSourceCopyAuxiliaryDataInfoAtIndex(output, 0, auxiliaryType)
             if sourceAuxiliary != nil, outputAuxiliary == nil {
-                throw PipelineError.validationFailed("照片辅助图像数据未保留")
+                throw PipelineError.validationFailed(String(localized: "Photo auxiliary image data was not preserved"))
             }
         }
 
         let sourceHeadroom = Self.number(sourceProperties["Headroom" as CFString])?.doubleValue
         let outputHeadroom = Self.number(outputProperties["Headroom" as CFString])?.doubleValue
         if let sourceHeadroom, sourceHeadroom > 1, (outputHeadroom ?? 0) <= 1 {
-            throw PipelineError.validationFailed("照片扩展动态范围未保留")
+            throw PipelineError.validationFailed(String(localized: "Photo extended dynamic range was not preserved"))
         }
         PocketLog.debug("照片校验通过：HEIF=true，HDR辅助数据已核对，关键元数据已核对，尺寸匹配=\(expectsMatchingDimensions)")
     }
@@ -63,20 +63,20 @@ struct MetadataValidator {
         let sourceSeconds = CMTimeGetSeconds(sourceDuration)
         let outputSeconds = CMTimeGetSeconds(outputDuration)
         guard sourceSeconds.isFinite, outputSeconds.isFinite else {
-            throw PipelineError.validationFailed("视频时长无法读取")
+            throw PipelineError.validationFailed(String(localized: "Can't read video duration"))
         }
         let delta = abs(sourceSeconds - outputSeconds)
         guard delta <= 0.12 else {
-            throw PipelineError.validationFailed("视频时长不一致")
+            throw PipelineError.validationFailed(String(localized: "Video duration doesn't match"))
         }
 
         guard let sourceTrack = try await source.loadTracks(withMediaType: .video).first,
               let outputTrack = try await output.loadTracks(withMediaType: .video).first else {
-            throw PipelineError.validationFailed("输出缺少视频轨道")
+            throw PipelineError.validationFailed(String(localized: "Output is missing a video track"))
         }
         let outputDescriptions = try await outputTrack.load(.formatDescriptions)
         guard outputDescriptions.contains(where: { CMFormatDescriptionGetMediaSubType($0) == kCMVideoCodecType_HEVC }) else {
-            throw PipelineError.validationFailed("输出视频不是 HEVC")
+            throw PipelineError.validationFailed(String(localized: "Output video is not HEVC"))
         }
 
         let sourceSnapshot = try await Self.videoSnapshot(for: sourceTrack)
@@ -86,7 +86,7 @@ struct MetadataValidator {
             || abs(sourceSnapshot.dimensions.height - outputSnapshot.dimensions.height) > 2
         if maximumSize == nil || !dimensionsChanged {
             guard sourceSnapshot.orientation == outputSnapshot.orientation else {
-                throw PipelineError.validationFailed("视频方向发生变化")
+                throw PipelineError.validationFailed(String(localized: "Video orientation changed"))
             }
         } else {
             // A resizing AVVideoComposition can bake a 90°/270° preferred
@@ -97,35 +97,35 @@ struct MetadataValidator {
                 source: sourceSnapshot.dimensions,
                 output: outputSnapshot.dimensions
             ) else {
-                throw PipelineError.validationFailed("视频显示方向发生变化")
+                throw PipelineError.validationFailed(String(localized: "Video display orientation changed"))
             }
         }
         let frameRateTolerance = max(1.0, sourceSnapshot.frameRate * 0.03)
         guard abs(sourceSnapshot.frameRate - outputSnapshot.frameRate) <= frameRateTolerance else {
-            throw PipelineError.validationFailed("视频实际帧率发生变化")
+            throw PipelineError.validationFailed(String(localized: "Video frame rate changed"))
         }
 
         if let sourceBitDepth = sourceSnapshot.bitDepth, sourceBitDepth >= 10 {
             guard let outputBitDepth = outputSnapshot.bitDepth, outputBitDepth >= min(10, sourceBitDepth) else {
-                throw PipelineError.validationFailed("视频 10-bit 色深未保留")
+                throw PipelineError.validationFailed(String(localized: "Video 10-bit color depth was not preserved"))
             }
         }
 
         if sourceSnapshot.isHDR {
             guard outputSnapshot.isHDR else {
-                throw PipelineError.validationFailed("HDR 色彩信息未保留")
+                throw PipelineError.validationFailed(String(localized: "HDR color information was not preserved"))
             }
             guard Self.normalizedColorValue(sourceSnapshot.transferFunction) == Self.normalizedColorValue(outputSnapshot.transferFunction) else {
-                throw PipelineError.validationFailed("HDR 传递函数发生变化")
+                throw PipelineError.validationFailed(String(localized: "HDR transfer function changed"))
             }
             if sourceSnapshot.colorPrimaries != nil {
                 guard Self.normalizedColorValue(sourceSnapshot.colorPrimaries) == Self.normalizedColorValue(outputSnapshot.colorPrimaries) else {
-                    throw PipelineError.validationFailed("HDR 色域基色发生变化")
+                    throw PipelineError.validationFailed(String(localized: "HDR color primaries changed"))
                 }
             }
             if sourceSnapshot.matrix != nil {
                 guard Self.normalizedColorValue(sourceSnapshot.matrix) == Self.normalizedColorValue(outputSnapshot.matrix) else {
-                    throw PipelineError.validationFailed("HDR 色彩矩阵发生变化")
+                    throw PipelineError.validationFailed(String(localized: "HDR color matrix changed"))
                 }
             }
         }
@@ -133,7 +133,7 @@ struct MetadataValidator {
         let sourceAudioCount = try await source.loadTracks(withMediaType: .audio).count
         let outputAudioCount = try await output.loadTracks(withMediaType: .audio).count
         if sourceAudioCount > 0, outputAudioCount == 0 {
-            throw PipelineError.validationFailed("输出缺少音轨")
+            throw PipelineError.validationFailed(String(localized: "Output is missing an audio track"))
         }
         PocketLog.debug(
             "视频校验通过：HEVC=true，尺寸=\(Int(outputSnapshot.dimensions.width))x\(Int(outputSnapshot.dimensions.height))，帧率=\(String(format: "%.3f", outputSnapshot.frameRate))，10-bit=\(outputSnapshot.bitDepth ?? 0 >= 10)，HDR=\(outputSnapshot.isHDR)，音轨=\(outputAudioCount)"
@@ -150,7 +150,7 @@ struct MetadataValidator {
               let maker = Self.stringDictionary(properties[kCGImagePropertyMakerAppleDictionary]),
               let photoIdentifier = maker["17"] as? String,
               photoIdentifier == expectedContentIdentifier else {
-            throw PipelineError.validationFailed("Live Photo 静态资源缺少配对标识")
+            throw PipelineError.validationFailed(String(localized: "Live Photo still image is missing its pairing identifier"))
         }
 
         let asset = AVURLAsset(url: videoURL)
@@ -161,7 +161,7 @@ struct MetadataValidator {
             if movieIdentifier != nil { break }
         }
         guard movieIdentifier == expectedContentIdentifier else {
-            throw PipelineError.validationFailed("Live Photo 动态资源配对标识不一致")
+            throw PipelineError.validationFailed(String(localized: "Live Photo motion pairing identifier doesn't match"))
         }
 
         let metadataTracks = try await asset.loadTracks(withMediaType: .metadata)
@@ -177,7 +177,7 @@ struct MetadataValidator {
             if hasStillImageTime { break }
         }
         guard hasStillImageTime else {
-            throw PipelineError.validationFailed("Live Photo 动态资源缺少 still-image-time")
+            throw PipelineError.validationFailed(String(localized: "Live Photo motion is missing still-image-time"))
         }
         PocketLog.debug("Live Photo 文件级校验通过：配对标识一致，still-image-time=true，元数据轨道=\(metadataTracks.count)")
     }
@@ -205,11 +205,11 @@ struct MetadataValidator {
         let dimensions = CGSize(width: abs(transformedRect.width), height: abs(transformedRect.height))
         let frameRate = Double(try await track.load(.nominalFrameRate))
         guard frameRate.isFinite, frameRate > 0 else {
-            throw PipelineError.validationFailed("视频实际帧率无法读取")
+            throw PipelineError.validationFailed(String(localized: "Can't read video frame rate"))
         }
         let descriptions = try await track.load(.formatDescriptions)
         guard !descriptions.isEmpty else {
-            throw PipelineError.validationFailed("视频格式描述无法读取")
+            throw PipelineError.validationFailed(String(localized: "Can't read video format description"))
         }
         let extensions = descriptions.compactMap { CMFormatDescriptionGetExtensions($0) as? [CFString: Any] }
         let firstExtensions = extensions.first ?? [:]
@@ -246,23 +246,23 @@ struct MetadataValidator {
     ) throws {
         guard source.dimensions.width > 0, source.dimensions.height > 0,
               output.dimensions.width > 0, output.dimensions.height > 0 else {
-            throw PipelineError.validationFailed("视频像素尺寸无法读取")
+            throw PipelineError.validationFailed(String(localized: "Can't read video pixel dimensions"))
         }
         if let maximumSize {
             let bound = CGSize(width: max(maximumSize.width, maximumSize.height), height: min(maximumSize.width, maximumSize.height))
             let outputSorted = CGSize(width: max(output.dimensions.width, output.dimensions.height), height: min(output.dimensions.width, output.dimensions.height))
             guard outputSorted.width <= bound.width + 2, outputSorted.height <= bound.height + 2 else {
-                throw PipelineError.validationFailed("Live Photo 动态部分超过设定分辨率")
+                throw PipelineError.validationFailed(String(localized: "Live Photo motion exceeds the set resolution"))
             }
             let sourceAspect = max(source.dimensions.width, source.dimensions.height) / min(source.dimensions.width, source.dimensions.height)
             let outputAspect = max(output.dimensions.width, output.dimensions.height) / min(output.dimensions.width, output.dimensions.height)
             guard abs(sourceAspect - outputAspect) <= 0.02 else {
-                throw PipelineError.validationFailed("视频宽高比例发生变化")
+                throw PipelineError.validationFailed(String(localized: "Video aspect ratio changed"))
             }
         } else {
             guard abs(source.dimensions.width - output.dimensions.width) <= 2,
                   abs(source.dimensions.height - output.dimensions.height) <= 2 else {
-                throw PipelineError.validationFailed("视频像素尺寸发生变化")
+                throw PipelineError.validationFailed(String(localized: "Video pixel dimensions changed"))
             }
         }
     }
@@ -325,7 +325,7 @@ struct MetadataValidator {
         }
         if let sourceOrientation = source[kCGImagePropertyOrientation] {
             guard let outputOrientation = output[kCGImagePropertyOrientation], valuesEqual(sourceOrientation, outputOrientation) else {
-                throw PipelineError.validationFailed("照片方向元数据发生变化")
+                throw PipelineError.validationFailed(String(localized: "Photo orientation metadata changed"))
             }
         }
     }
@@ -337,7 +337,7 @@ struct MetadataValidator {
     ) throws {
         guard let sourceValue = source[key] else { return }
         guard let outputValue = output[key], valuesEqual(sourceValue, outputValue) else {
-            throw PipelineError.validationFailed("照片关键元数据发生变化")
+            throw PipelineError.validationFailed(String(localized: "Key photo metadata changed"))
         }
     }
 

@@ -9,6 +9,7 @@ struct DashboardView: View {
     @Query(sort: \MediaJob.createdAt, order: .reverse) private var jobs: [MediaJob]
     @Query(sort: \AppMessage.createdAt, order: .reverse) private var messages: [AppMessage]
     @State private var pickerItems: [PhotosPickerItem] = []
+    @State private var showsLimitedLibraryPicker = false
 
     private var activeJobs: [MediaJob] {
         jobs.filter { $0.state.isInProcessingQueue }
@@ -21,7 +22,7 @@ struct DashboardView: View {
     var body: some View {
         NavigationStack {
             Group {
-                if coordinator.authorizationStatus == .notDetermined || coordinator.authorizationStatus == .denied || coordinator.authorizationStatus == .restricted {
+                if coordinator.effectiveAuthorizationStatus == .notDetermined || coordinator.authorizationStatus == .denied || coordinator.authorizationStatus == .restricted {
                     onboarding
                 } else {
                     dashboard
@@ -35,10 +36,11 @@ struct DashboardView: View {
                     } label: {
                         Image(systemName: messages.contains(where: { !$0.isRead }) ? "bell.badge.fill" : "bell")
                     }
-                    .accessibilityLabel("消息中心")
+                    .accessibilityLabel("Notifications")
                 }
             }
         }
+        .background(LimitedLibraryPicker(isPresented: $showsLimitedLibraryPicker))
         .onChange(of: pickerItems) { _, items in
             guard !items.isEmpty else { return }
             pickerItems = []
@@ -48,17 +50,27 @@ struct DashboardView: View {
 
     private var onboarding: some View {
         ContentUnavailableView {
-            Label("压缩 DJI 素材", systemImage: "camera.filters")
+            Label("Permission Required", systemImage: "camera.filters")
         } description: {
-            Text("自动将 DJI 照片转为 HEIF、视频转为 HEVC，并保留 HDR、Live Photo 和关键拍摄信息。")
-        } actions: {
-            Button("授权访问照片") {
-                Task { await coordinator.requestAccessAndScan() }
+            if coordinator.effectiveAuthorizationStatus == .notDetermined {
+                Text("Photo access lets you read allowed photos and videos and save converted copies to your library. You can review media before converting. Deleting originals requires a separate confirmation.")
+            } else {
+                Text("Photo library access is required to provide transcoding. Turn on photo access in Settings to continue.")
             }
-            .buttonStyle(.borderedProminent)
-
-            if coordinator.authorizationStatus == .denied {
-                Button("打开系统设置") { openSettings() }
+        } actions: {
+            if coordinator.effectiveAuthorizationStatus == .notDetermined {
+                Button("Next") {
+                    Task {
+                        #if DEBUG
+                        coordinator.debugSimulateNotDetermined = false
+                        #endif
+                        await coordinator.requestAccessAndScan()
+                    }
+                }
+                .buttonStyle(.borderedProminent)
+            } else {
+                Button("Open Settings") { openSettings() }
+                    .buttonStyle(.borderedProminent)
             }
         }
         .padding()
@@ -71,7 +83,11 @@ struct DashboardView: View {
                 actionRow
 
                 if coordinator.authorizationStatus == .limited {
-                    Label("当前为有限照片权限，自动扫描已关闭。你仍可手动选择素材。", systemImage: "hand.raised.fill")
+                    VStack(alignment: .leading, spacing: 12) {
+                        Label("Automatic scanning is off with limited access. To import other media, add it to Allowed Photos, then select it again.", systemImage: "hand.raised.fill")
+                        Button("Manage Allowed Photos") { showsLimitedLibraryPicker = true }
+                            .buttonStyle(.bordered)
+                    }
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                         .padding()
@@ -81,25 +97,27 @@ struct DashboardView: View {
 
                 if activeJobs.isEmpty {
                     ContentUnavailableView(
-                        "没有待处理素材",
+                        "No Media Waiting",
                         systemImage: "checkmark.circle",
-                        description: Text("打开 App 时会自动检查 DJI Album 中今天尚未处理的\(coordinator.settings.autoDetectionScope.title)。")
+                        description: Text(coordinator.settings.autoDetectionScope.isAutomaticEnabled
+                            ? String(localized: "When you open the app, it checks DJI Album for today's unprocessed \(coordinator.settings.autoDetectionScope.title).")
+                            : String(localized: "Automatic detection is off. Tap Scan to check DJI Album for new media."))
                     )
                     .frame(minHeight: 250)
                 } else {
                     VStack(alignment: .leading, spacing: 10) {
                         HStack {
-                            Text("处理队列")
+                            Text("Queue")
                                 .font(.title3.bold())
                             Spacer()
-                            Button(coordinator.canClearPendingQueue ? "清空队列" : "重置") {
+                            Button(coordinator.canClearPendingQueue ? "Clear Queue" : "Reset") {
                                 coordinator.resetPendingJobs()
                             }
                                 .font(.subheadline)
                                 .disabled(coordinator.isProcessing || coordinator.isScanning || coordinator.isImportingSelection)
                                 .accessibilityHint(coordinator.canClearPendingQueue
-                                    ? "移除待处理任务，不删除相册中的素材"
-                                    : "恢复为等待处理，再次点击可清空队列")
+                                    ? "Removes pending tasks without deleting media from your albums"
+                                    : "Returns items to pending; tap again to clear the queue")
                         }
                         ForEach(activeJobs) { job in
                             JobRow(job: job)
@@ -116,9 +134,9 @@ struct DashboardView: View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(alignment: .firstTextBaseline) {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(coordinator.isProcessing ? "正在压缩" : "准备就绪")
+                    Text(coordinator.isProcessing ? "Compressing" : "Ready")
                         .font(.title2.bold())
-                    Text(coordinator.currentFilename ?? "已累计节省 \(AppFormatters.byteString(savedBytes))")
+                    Text(coordinator.currentFilename ?? String(localized: "Total compression reduction: \(AppFormatters.byteString(savedBytes))"))
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
@@ -142,7 +160,7 @@ struct DashboardView: View {
                 Button {
                     coordinator.pauseProcessing()
                 } label: {
-                    Label("暂停队列", systemImage: "pause.fill")
+                    Label("Pause Queue", systemImage: "pause.fill")
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.bordered)
@@ -150,7 +168,7 @@ struct DashboardView: View {
                 Button {
                     coordinator.startQueuedJobs()
                 } label: {
-                    Label(coordinator.isQueuePaused ? "继续转换" : "开始转换", systemImage: "play.fill")
+                    Label(coordinator.isQueuePaused ? "Resume Conversion" : "Start Conversion", systemImage: "play.fill")
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.borderedProminent)
@@ -162,7 +180,7 @@ struct DashboardView: View {
                     coordinator.requestDeleteConfirmation()
                 } label: {
                     HStack {
-                        Label("删除 \(coordinator.readyToDeleteCount) 个原片", systemImage: "trash")
+                        Label("Delete \(coordinator.readyToDeleteCount) Originals", systemImage: "trash")
                         Spacer()
                         Image(systemName: "chevron.right")
                             .font(.caption.weight(.semibold))
@@ -172,7 +190,7 @@ struct DashboardView: View {
                 }
                 .buttonStyle(.plain)
                 .foregroundStyle(.red)
-                .accessibilityHint("打开删除原片确认")
+                .accessibilityHint("Opens the delete-originals confirmation")
             }
         }
         .padding(20)
@@ -190,7 +208,7 @@ struct DashboardView: View {
                 preferredItemEncoding: .current,
                 photoLibrary: PHPhotoLibrary.shared()
             ) {
-                Label(isImportingSelection ? "正在读取" : "选择素材", systemImage: "photo.on.rectangle.angled")
+                Label(isImportingSelection ? "Reading" : "Select Media", systemImage: "photo.on.rectangle.angled")
                     .frame(maxWidth: .infinity)
             }
             .buttonStyle(.bordered)
@@ -199,7 +217,7 @@ struct DashboardView: View {
             Button {
                 Task { await coordinator.scanForNewAssets(force: true) }
             } label: {
-                Label("扫描", systemImage: "arrow.clockwise")
+                Label("Scan", systemImage: "arrow.clockwise")
                     .frame(maxWidth: .infinity)
             }
             .buttonStyle(.borderedProminent)
@@ -236,20 +254,20 @@ private struct JobRow: View {
                             Button {
                                 coordinator.pauseProcessing()
                             } label: {
-                                Label("暂停队列", systemImage: "pause")
+                                Label("Pause Queue", systemImage: "pause")
                             }
                         }
                         if !job.state.isActive {
                             Button {
                                 coordinator.resetJob(jobIdentifier: job.sourceLocalIdentifier)
                             } label: {
-                                Label("重置为待处理", systemImage: "arrow.counterclockwise")
+                                Label("Reset to Pending", systemImage: "arrow.counterclockwise")
                             }
                         }
                         Button(role: .destructive) {
                             coordinator.removeJob(jobIdentifier: job.sourceLocalIdentifier)
                         } label: {
-                            Label("移出队列", systemImage: "trash")
+                            Label("Remove from Queue", systemImage: "trash")
                         }
                     } label: {
                         Image(systemName: "ellipsis.circle")
@@ -282,8 +300,16 @@ private struct JobRow: View {
 struct InitialScanPreviewView: View {
     @EnvironmentObject private var coordinator: ProcessingCoordinator
 
-    private var totalBytes: Int64 {
-        coordinator.pendingInitialDescriptors.reduce(0) { $0 + $1.estimatedBytes }
+    private var originalSize: String {
+        let items = coordinator.pendingInitialDescriptors
+        guard !items.isEmpty, items.allSatisfy({ $0.estimatedBytes > 0 }) else {
+            return String(localized: "Available After Reading")
+        }
+        return AppFormatters.byteString(items.reduce(0) { $0 + $1.estimatedBytes })
+    }
+
+    private func sizeDescription(_ bytes: Int64) -> String {
+        bytes > 0 ? AppFormatters.byteString(bytes) : String(localized: "Available After Reading")
     }
 
     var body: some View {
@@ -293,9 +319,9 @@ struct InitialScanPreviewView: View {
                     Section {
                         Label {
                             VStack(alignment: .leading, spacing: 4) {
-                                Text("包含 \(coordinator.pendingNonDJICount) 个非 DJI/Pocket 素材")
+                                Text("Includes \(coordinator.pendingNonDJICount) non-DJI/Pocket items")
                                     .font(.body.weight(.semibold))
-                                Text("\(AppIdentity.displayName) 同样可以转换，但请先确认这些是你有意选择的素材。")
+                                Text("\(AppIdentity.displayName) can convert these too, but first confirm you chose them intentionally.")
                                     .font(.footnote)
                                     .foregroundStyle(.secondary)
                             }
@@ -307,14 +333,14 @@ struct InitialScanPreviewView: View {
                 }
 
                 Section {
-                    LabeledContent("素材数量", value: "\(coordinator.pendingInitialDescriptors.count)")
-                    LabeledContent("原始体积", value: AppFormatters.byteString(totalBytes))
-                    LabeledContent("预计输出", value: AppFormatters.byteString(Int64(Double(totalBytes) * 0.48)))
+                    LabeledContent("Items", value: "\(coordinator.pendingInitialDescriptors.count)")
+                    LabeledContent("Original Size", value: originalSize)
+                    LabeledContent("Estimated Output", value: String(localized: "Available After Conversion"))
                 } footer: {
-                    Text("预计体积仅供参考；每个输出都会在保存前重新校验。")
+                    Text("Output size depends on the media and quality settings. Every output is validated before saving.")
                 }
 
-                Section("待转换素材") {
+                Section("Media to Convert") {
                     ForEach(coordinator.pendingInitialDescriptors) { item in
                         HStack(alignment: .center, spacing: 16) {
                             AssetThumbnailView(localIdentifier: item.id, mediaKind: item.kind, cornerRadius: 10)
@@ -324,11 +350,11 @@ struct InitialScanPreviewView: View {
                                 Text(item.originalFilename)
                                     .lineLimit(2)
                                     .truncationMode(.middle)
-                                Text("\(item.pixelWidth) × \(item.pixelHeight) · \(AppFormatters.byteString(item.estimatedBytes))")
+                                Text("\(item.pixelWidth) × \(item.pixelHeight) · \(sizeDescription(item.estimatedBytes))")
                                     .font(.caption)
                                     .foregroundStyle(.secondary)
                                 if item.source == .other {
-                                    Text("非 DJI/Pocket 素材")
+                                    Text("Non-DJI/Pocket media")
                                         .font(.caption2.weight(.medium))
                                         .foregroundStyle(.orange)
                                 }
@@ -343,15 +369,40 @@ struct InitialScanPreviewView: View {
             .navigationTitle(coordinator.pendingScanTitle)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("暂不处理") { coordinator.completeInitialScanWithoutProcessing() }
+                    Button("Not Now") { coordinator.completeInitialScanWithoutProcessing() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(coordinator.pendingNonDJICount > 0 ? "仍要转换" : "开始转换") {
+                    Button(coordinator.pendingNonDJICount > 0 ? "Convert Anyway" : "Start Conversion") {
                         coordinator.confirmInitialBatch()
                     }
                         .fontWeight(.semibold)
                 }
             }
         }
+    }
+}
+
+/// An attached controller presents Apple's limited-library editor without requesting full access.
+private struct LimitedLibraryPicker: UIViewControllerRepresentable {
+    @Binding var isPresented: Bool
+
+    func makeUIViewController(context: Context) -> UIViewController { UIViewController() }
+
+    func updateUIViewController(_ controller: UIViewController, context: Context) {
+        guard isPresented, !context.coordinator.isPresenting, controller.view.window != nil else { return }
+        context.coordinator.isPresenting = true
+        let coordinator = context.coordinator
+        PHPhotoLibrary.shared().presentLimitedLibraryPicker(from: controller) { _ in
+            DispatchQueue.main.async {
+                isPresented = false
+                coordinator.isPresenting = false
+            }
+        }
+    }
+
+    func makeCoordinator() -> Coordinator { Coordinator() }
+
+    final class Coordinator {
+        var isPresenting = false
     }
 }

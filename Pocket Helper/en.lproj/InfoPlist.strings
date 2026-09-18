@@ -1,2 +1,4 @@
 "CFBundleDisplayName" = "Pocket Helper";
 "CFBundleName" = "Pocket Helper";
+"NSPhotoLibraryUsageDescription" = "Pocket Helper needs photo access to find and compress the DJI media you choose, preserving HDR, Live Photo, and capture info, and to delete originals only after you confirm.";
+"NSPhotoLibraryAddUsageDescription" = "Pocket Helper saves the compressed HEIF, HEVC, and Live Photo results to your photo library.";

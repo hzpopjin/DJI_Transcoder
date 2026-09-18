@@ -20,11 +20,22 @@ final class ProcessingCoordinator: ObservableObject {
     @Published private(set) var overallProgress = 0.0
     @Published private(set) var currentFilename: String?
     @Published var pendingInitialDescriptors: [MediaAssetDescriptor] = []
-    @Published private(set) var pendingScanTitle = "最近添加的素材"
+    @Published private(set) var pendingScanTitle = String(localized: "Recently Added Media")
     @Published private(set) var pendingNonDJICount = 0
     @Published var showsInitialPreview = false
     @Published private(set) var deleteConfirmationRequestID: UUID?
     @Published private(set) var experimentalVideoConfirmation: ExperimentalVideoConfirmation?
+
+    #if DEBUG
+    @Published var debugSimulateNotDetermined = false
+    #endif
+
+    var effectiveAuthorizationStatus: PHAuthorizationStatus {
+        #if DEBUG
+        if debugSimulateNotDetermined { return .notDetermined }
+        #endif
+        return authorizationStatus
+    }
 
     let settings: AppSettings
     let messageCenter: MessageCenter
@@ -75,9 +86,9 @@ final class ProcessingCoordinator: ObservableObject {
         guard authorizationStatus == .authorized || authorizationStatus == .limited else {
             messageCenter.post(
                 severity: .error,
-                stage: "权限",
-                title: "无法访问照片",
-                details: "请在系统设置中允许 \(AppIdentity.displayName) 访问照片。",
+                stage: String(localized: "Permissions"),
+                title: String(localized: "Can't Access Photos"),
+                details: String(localized: "Allow \(AppIdentity.displayName) to access your photos in Settings."),
                 action: .openSettings
             )
             return
@@ -89,6 +100,8 @@ final class ProcessingCoordinator: ObservableObject {
         guard !isScanning, let context = modelContext else { return }
         authorizationStatus = photoLibrary.authorizationStatus
         guard authorizationStatus == .authorized else { return }
+        let scope = effectiveScanScope(force: force)
+        guard force || scope.isAutomaticEnabled else { return }
         let now = Date()
         guard force || Self.shouldPerformAutomaticScan(lastScan: lastAutomaticScanDate, now: now) else {
             let remaining = max(0, Self.automaticScanCooldown - now.timeIntervalSince(lastAutomaticScanDate ?? now))
@@ -113,7 +126,7 @@ final class ProcessingCoordinator: ObservableObject {
             addedThrough: now,
             seenIdentifiers: checkpoint.seenIdentifiers,
             includePreviouslySeen: isInitialBaseline,
-            scope: settings.autoDetectionScope
+            scope: scope
         )
         var updatedCheckpoint = checkpoint
         // An unavailable or empty source album is still a valid empty baseline.
@@ -124,9 +137,26 @@ final class ProcessingCoordinator: ObservableObject {
         let descriptors = discovery.descriptors
         guard !descriptors.isEmpty else {
             PocketLog.info("扫描未发现新的待处理素材")
+            if force {
+                messageCenter.post(
+                    severity: .warning,
+                    stage: String(localized: "Detection"),
+                    title: String(localized: "No New Media Found"),
+                    details: String(localized: "DJI Album has no new media since your last scan."),
+                    showsBanner: true
+                )
+            }
             return
         }
-        handleDiscoveredDescriptors(descriptors, title: "最近添加的素材", context: context)
+        handleDiscoveredDescriptors(descriptors, title: String(localized: "Recently Added Media"), context: context)
+    }
+
+    /// Automatic detection honors the configured scope; when it is off, an
+    /// explicit manual scan still checks for new media across photos and videos.
+    private func effectiveScanScope(force: Bool) -> AutoDetectionScope {
+        let scope = settings.autoDetectionScope
+        guard !scope.isAutomaticEnabled else { return scope }
+        return force ? .photosAndVideos : scope
     }
 
     func resetDetectionAndScanRecentWeek() async {
@@ -135,9 +165,9 @@ final class ProcessingCoordinator: ObservableObject {
         guard authorizationStatus == .authorized else {
             messageCenter.post(
                 severity: .warning,
-                stage: "检测",
-                title: "需要完整照片权限",
-                details: "重新检测最近 7 天需要完整访问 DJI Album。",
+                stage: String(localized: "Detection"),
+                title: String(localized: "Full Photo Access Required"),
+                details: String(localized: "Rescanning the last 7 days requires full access to DJI Album."),
                 action: .openSettings
             )
             return
@@ -145,30 +175,31 @@ final class ProcessingCoordinator: ObservableObject {
 
         isScanning = true
         defer { isScanning = false }
-        PocketLog.info("用户从设置重置检测，扫描 DJI Album 最近 7 天未处理\(settings.autoDetectionScope.title)")
+        let scope = effectiveScanScope(force: true)
+        PocketLog.info("用户从设置重置检测，扫描 DJI Album 最近 7 天未处理\(scope.title)")
         let existing = (try? context.fetch(FetchDescriptor<MediaJob>())) ?? []
         let discovery = await photoLibrary.discoverDJIAssets(
             excluding: Set(existing.map(\.sourceLocalIdentifier)),
             window: .recentSevenDays,
             addedThrough: Date(),
             recordObservedIdentifiers: false,
-            scope: settings.autoDetectionScope
+            scope: scope
         )
         let descriptors = discovery.descriptors
         recordPresentedForDetection(descriptors)
         guard !descriptors.isEmpty else {
-            PocketLog.info("重置检测完成，最近 7 天没有未处理\(settings.autoDetectionScope.title)")
+            PocketLog.info("重置检测完成，最近 7 天没有未处理\(scope.title)")
             messageCenter.post(
                 severity: .warning,
-                stage: "检测",
-                title: "没有发现新素材",
-                details: "DJI Album 最近 7 天内没有尚未检测过的\(settings.autoDetectionScope.title)。",
+                stage: String(localized: "Detection"),
+                title: String(localized: "No New Media Found"),
+                details: String(localized: "No undetected \(scope.title) in DJI Album from the last 7 days."),
                 showsBanner: true
             )
             return
         }
 
-        handleDiscoveredDescriptors(descriptors, title: "最近 7 天的素材", context: context)
+        handleDiscoveredDescriptors(descriptors, title: String(localized: "Media from the Last 7 Days"), context: context)
     }
 
     /// A reset scan is an explicit recovery action. Persist only the IDs shown
@@ -186,7 +217,7 @@ final class ProcessingCoordinator: ObservableObject {
         PocketLog.info("用户确认开始转换，数量=\(pendingInitialDescriptors.count)")
         enqueue(pendingInitialDescriptors, context: context)
         pendingInitialDescriptors = []
-        pendingScanTitle = "最近添加的素材"
+        pendingScanTitle = String(localized: "Recently Added Media")
         pendingNonDJICount = 0
         showsInitialPreview = false
         settings.completedInitialScan = true
@@ -196,7 +227,7 @@ final class ProcessingCoordinator: ObservableObject {
 
     func completeInitialScanWithoutProcessing() {
         pendingInitialDescriptors = []
-        pendingScanTitle = "最近添加的素材"
+        pendingScanTitle = String(localized: "Recently Added Media")
         pendingNonDJICount = 0
         showsInitialPreview = false
         settings.completedInitialScan = true
@@ -213,14 +244,19 @@ final class ProcessingCoordinator: ObservableObject {
 
         if resolution.outputCount > 0 || resolution.unsupportedCount > 0 || alreadyQueuedCount > 0 {
             var reasons: [String] = []
-            if alreadyQueuedCount > 0 { reasons.append("\(alreadyQueuedCount) 个已在队列或历史记录中") }
-            if resolution.outputCount > 0 { reasons.append("\(resolution.outputCount) 个是 \(AppIdentity.displayName) 输出") }
-            if resolution.unsupportedCount > 0 { reasons.append("\(resolution.unsupportedCount) 个无法读取") }
+            if alreadyQueuedCount > 0 { reasons.append(String(localized: "\(alreadyQueuedCount) already in queue or history")) }
+            if resolution.outputCount > 0 { reasons.append(String(localized: "\(resolution.outputCount) are \(AppIdentity.displayName) outputs")) }
+            if resolution.unsupportedCount > 0 {
+                reasons.append(String(localized: "\(resolution.unsupportedCount) couldn't be read"))
+                if photoLibrary.authorizationStatus == .limited {
+                    reasons.append(String(localized: "Use Manage Allowed Photos on the Convert screen to allow these items, then select them again."))
+                }
+            }
             messageCenter.post(
                 severity: .warning,
-                stage: "选择素材",
-                title: "已忽略部分素材",
-                details: reasons.joined(separator: "，") + "。",
+                stage: String(localized: "Select Media"),
+                title: String(localized: "Some Media Skipped"),
+                details: ListFormatter.localizedString(byJoining: reasons),
                 showsBanner: true
             )
         }
@@ -229,9 +265,9 @@ final class ProcessingCoordinator: ObservableObject {
             if resolution.outputCount == 0, resolution.unsupportedCount == 0, alreadyQueuedCount == 0 {
                 messageCenter.post(
                     severity: .warning,
-                    stage: "选择素材",
-                    title: "没有可转换的素材",
-                    details: "所选项目无法作为照片、视频或 Live Photo 读取。"
+                    stage: String(localized: "Select Media"),
+                    title: String(localized: "Nothing to Convert"),
+                    details: String(localized: "The selected items can't be read as photos, videos, or Live Photos.")
                 )
             }
             PocketLog.warning("手动选择没有新增可处理素材")
@@ -244,7 +280,7 @@ final class ProcessingCoordinator: ObservableObject {
         }
         handleDiscoveredDescriptors(
             descriptors,
-            title: "确认所选素材",
+            title: String(localized: "Review Selected Media"),
             context: context,
             requiresConfirmation: nonDJICount > 0
         )
@@ -260,19 +296,21 @@ final class ProcessingCoordinator: ObservableObject {
         if resolution.unresolvedCount > 0 {
             messageCenter.post(
                 severity: .warning,
-                stage: "选择素材",
-                title: "部分素材无法读取",
-                details: "有 \(resolution.unresolvedCount) 个项目没有可用的照片图库标识。请确认素材已完整下载到系统相册并允许完整照片访问。",
-                action: .openSettings
+                stage: String(localized: "Select Media"),
+                title: String(localized: "Some Media Couldn't Be Read"),
+                details: photoLibrary.authorizationStatus == .limited
+                    ? String(localized: "Use Manage Allowed Photos on the Convert screen to allow these items, then select them again.")
+                    : String(localized: "Some selected items couldn't be read. Make sure the originals are available in Photos, then select them again."),
+                showsBanner: true
             )
         }
         guard !resolution.identifiers.isEmpty else {
             if resolution.unresolvedCount == 0 {
                 messageCenter.post(
                     severity: .warning,
-                    stage: "选择素材",
-                    title: "没有可转换的素材",
-                    details: "系统选择器没有返回可读取的照片、视频或 Live Photo。"
+                    stage: String(localized: "Select Media"),
+                    title: String(localized: "Nothing to Convert"),
+                    details: String(localized: "The system picker didn't return any readable photos, videos, or Live Photos.")
                 )
             }
             return
@@ -381,20 +419,89 @@ final class ProcessingCoordinator: ObservableObject {
             processingTask?.cancel()
             return
         }
+        removeInactiveJob(job, context: context)
+    }
+
+    private func removeInactiveJob(_ job: MediaJob, context: ModelContext) {
+        do {
+            try context.save()
+        } catch {
+            reportRemovalFailure(job, error: error)
+            return
+        }
+        if let error = photoLibrary.cleanupTemporaryFiles(for: job.sourceLocalIdentifier) {
+            reportRemovalFailure(job, error: error)
+            return
+        }
         context.delete(job)
-        photoLibrary.cleanupTemporaryFiles(for: jobIdentifier)
-        try? context.save()
+        do {
+            try context.save()
+        } catch {
+            context.rollback()
+            reportRemovalFailure(job, error: error)
+        }
+    }
+
+    private func reportRemovalFailure(_ job: MediaJob, error: Error) {
+        messageCenter.post(
+            severity: .error,
+            jobIdentifier: job.sourceLocalIdentifier,
+            stage: String(localized: "Remove"),
+            title: String(localized: "Couldn't Remove Record"),
+            details: String(localized: "The record for \(job.originalFilename) was kept. Try removing it again. Photos and videos in your library were not deleted.") + "\n" + error.localizedDescription,
+            errorCode: "record_removal_failed"
+        )
     }
 
     func clearHistory() {
         guard let context = modelContext else { return }
-        let historyJobs = allJobs().filter { $0.state.isHistoryRecord }
-        for job in historyJobs {
-            context.delete(job)
-            photoLibrary.cleanupTemporaryFiles(for: job.sourceLocalIdentifier)
+        let historyJobs: [MediaJob]
+        do {
+            // Commit other pending changes before a possible deletion rollback.
+            try context.save()
+            historyJobs = try context.fetch(FetchDescriptor<MediaJob>()).filter { $0.state.isHistoryRecord }
+        } catch {
+            reportHistorySaveFailure(error)
+            return
         }
-        try? context.save()
-        PocketLog.info("清空历史记录，数量=\(historyJobs.count)")
+
+        var cleanupFailures: [(identifier: String, filename: String, error: Error)] = []
+        for job in historyJobs {
+            if let error = photoLibrary.cleanupTemporaryFiles(for: job.sourceLocalIdentifier) {
+                // Keep the record so the user can retry clearing its temporary files.
+                cleanupFailures.append((job.sourceLocalIdentifier, job.originalFilename, error))
+            } else {
+                context.delete(job)
+            }
+        }
+        do {
+            try context.save()
+            PocketLog.info("清空历史记录，成功数量=\(historyJobs.count - cleanupFailures.count)")
+        } catch {
+            context.rollback()
+            reportHistorySaveFailure(error)
+        }
+        for failure in cleanupFailures {
+            messageCenter.post(
+                severity: .error,
+                jobIdentifier: failure.identifier,
+                stage: String(localized: "Clear History"),
+                title: String(localized: "Couldn't Clean Up Temporary Files"),
+                details: String(localized: "The history record for \(failure.filename) was kept. Try clearing history again. Photos and videos in your library were not deleted.") + "\n" + failure.error.localizedDescription,
+                errorCode: "history_temp_cleanup_failed"
+            )
+        }
+    }
+
+    private func reportHistorySaveFailure(_ error: Error) {
+        PocketLog.error("清空历史记录时数据库操作失败：\(error.localizedDescription)")
+        messageCenter.post(
+            severity: .error,
+            stage: String(localized: "Clear History"),
+            title: String(localized: "Couldn't Clear History"),
+            details: String(localized: "History changes couldn't be saved. Try again later. Photos and videos in your library were not deleted.") + "\n" + error.localizedDescription,
+            errorCode: "history_database_failed"
+        )
     }
 
     func retry(jobIdentifier: String) {
@@ -436,8 +543,8 @@ final class ProcessingCoordinator: ObservableObject {
             }
             messageCenter.post(
                 severity: .error,
-                stage: "保留原片",
-                title: "未能保存保留原片的选择",
+                stage: String(localized: "Keep Originals"),
+                title: String(localized: "Couldn't Save Your Choice to Keep Originals"),
                 details: error.localizedDescription
             )
         }
@@ -477,7 +584,7 @@ final class ProcessingCoordinator: ObservableObject {
         var deletable: [MediaJob] = []
         for job in candidates {
             guard let outputIdentifier = job.outputLocalIdentifier else {
-                markOutputValidationFailure(job, details: "压缩输出缺少照片图库标识，请重新转换后再删除原片。")
+                markOutputValidationFailure(job, details: String(localized: "The compressed output has no photo library identifier. Convert again before deleting the original."))
                 continue
             }
             do {
@@ -500,8 +607,8 @@ final class ProcessingCoordinator: ObservableObject {
         } catch {
             messageCenter.post(
                 severity: .error,
-                stage: "删除",
-                title: "无法删除原片",
+                stage: String(localized: "Delete"),
+                title: String(localized: "Couldn't Delete Originals"),
                 details: error.localizedDescription
             )
         }
@@ -514,9 +621,9 @@ final class ProcessingCoordinator: ObservableObject {
         messageCenter.post(
             severity: .error,
             jobIdentifier: job.sourceLocalIdentifier,
-            stage: "删除",
-            title: "已保留 \(job.originalFilename) 原片",
-            details: "删除前未能确认压缩输出仍存在或配对有效。\(details)",
+            stage: String(localized: "Delete"),
+            title: String(localized: "Kept the original for \(job.originalFilename)"),
+            details: String(localized: "Couldn't confirm the compressed output still exists or is paired before deleting. \(details)"),
             action: .retry
         )
         PocketLog.warning("删除前输出复核未通过，已保留原片，类型=\(job.mediaKind.rawValue)")
@@ -565,7 +672,7 @@ final class ProcessingCoordinator: ObservableObject {
                 PocketLog.debug("任务阶段[下载]：\(job.originalFilename)")
                 job.progress = 0
                 try? context.save()
-                updateBackgroundTitle(total: candidateIdentifiers.count, filename: job.originalFilename, subtitle: "正在从 iCloud 获取原片")
+                updateBackgroundTitle(total: candidateIdentifiers.count, filename: job.originalFilename, subtitle: String(localized: "Fetching original from iCloud"))
 
                 let downloadStartedAt = Date()
                 let downloaded = try await photoLibrary.download(descriptor) { value in
@@ -587,7 +694,7 @@ final class ProcessingCoordinator: ObservableObject {
                     guard shouldContinue else {
                         PocketLog.info("用户暂不进行 4K\(frameRateMode) 实验性转换：\(job.originalFilename)")
                         job.state = .paused
-                        job.errorDetails = "4K\(frameRateMode) 高帧率转换属于实验性功能，需要再次开始并确认。"
+                        job.errorDetails = String(localized: "4K\(frameRateMode) high-frame-rate conversion is experimental. Start again and confirm to proceed.")
                         try? context.save()
                         photoLibrary.cleanupTemporaryFiles(for: jobIdentifier)
                         isQueuePaused = true
@@ -598,7 +705,7 @@ final class ProcessingCoordinator: ObservableObject {
 
                 job.state = .transcoding
                 PocketLog.debug("任务阶段[转码]：\(job.originalFilename)")
-                updateBackgroundTitle(total: candidateIdentifiers.count, filename: job.originalFilename, subtitle: "正在压缩")
+                updateBackgroundTitle(total: candidateIdentifiers.count, filename: job.originalFilename, subtitle: String(localized: "Compressing"))
 
                 let transcodeStartedAt = Date()
                 let result = try await transcoder.transcode(
@@ -620,7 +727,7 @@ final class ProcessingCoordinator: ObservableObject {
                 let filenames = makeFilenames(for: job)
                 job.state = .saving
                 PocketLog.debug("任务阶段[保存]：\(job.originalFilename)，输出名称=\(filenames.primary)")
-                updateBackgroundTitle(total: candidateIdentifiers.count, filename: job.originalFilename, subtitle: "正在保存到相册")
+                updateBackgroundTitle(total: candidateIdentifiers.count, filename: job.originalFilename, subtitle: String(localized: "Saving to Photos"))
                 try Task.checkCancellation()
                 let saveStartedAt = Date()
                 let outputID = try await photoLibrary.save(result: result, downloaded: downloaded, filenames: filenames)
@@ -647,8 +754,8 @@ final class ProcessingCoordinator: ObservableObject {
                     messageCenter.post(
                         severity: .warning,
                         jobIdentifier: job.sourceLocalIdentifier,
-                        stage: "元数据",
-                        title: "部分私有元数据未复制",
+                        stage: String(localized: "Metadata"),
+                        title: String(localized: "Some Private Metadata Not Copied"),
                         details: warning,
                         showsBanner: false
                     )
@@ -658,8 +765,10 @@ final class ProcessingCoordinator: ObservableObject {
                 wasInterrupted = true
                 if pendingRemovalIdentifier == jobIdentifier {
                     PocketLog.info("当前素材取消并移出队列：\(job.originalFilename)")
-                    context.delete(job)
+                    job.state = .paused
                     pendingRemovalIdentifier = nil
+                    removeInactiveJob(job, context: context)
+                    break
                 } else {
                     PocketLog.warning("任务取消并暂停：\(job.originalFilename)")
                     job.state = .paused
@@ -679,9 +788,9 @@ final class ProcessingCoordinator: ObservableObject {
                 messageCenter.post(
                     severity: .warning,
                     jobIdentifier: job.sourceLocalIdentifier,
-                    stage: "压缩",
-                    title: "已跳过 \(job.originalFilename)",
-                    details: "输出没有比原片更小，因此没有保存副本。",
+                    stage: String(localized: "Compress"),
+                    title: String(localized: "Skipped \(job.originalFilename)"),
+                    details: String(localized: "The output wasn't smaller than the original, so no copy was saved."),
                     showsBanner: false
                 )
             } catch {
@@ -696,7 +805,7 @@ final class ProcessingCoordinator: ObservableObject {
                     severity: .error,
                     jobIdentifier: job.sourceLocalIdentifier,
                     stage: failedStage,
-                    title: "\(job.originalFilename) 处理失败",
+                    title: String(localized: "\(job.originalFilename) failed to process"),
                     details: error.localizedDescription,
                     errorCode: String(describing: type(of: error)),
                     action: .retry
@@ -712,8 +821,8 @@ final class ProcessingCoordinator: ObservableObject {
         let failedCount = candidateIdentifiers.filter { job(with: $0)?.state == .failed }.count
         if wasInterrupted { isQueuePaused = true }
         PocketLog.info("队列执行结束，success=\(success)，可删除原片=\(readyToDeleteCount)")
-        let finalTitle = wasInterrupted ? "压缩已暂停" : (success ? "压缩完成" : "部分素材处理失败")
-        let finalSubtitle = wasInterrupted ? "打开 App 可继续处理" : (success ? "结果已保存到「\(PhotoLibraryService.albumName)」相簿" : "打开 App 查看消息中心")
+        let finalTitle = wasInterrupted ? String(localized: "Compression Paused") : (success ? String(localized: "Compression Complete") : String(localized: "Some Media Failed"))
+        let finalSubtitle = wasInterrupted ? String(localized: "Open the app to continue") : (success ? String(localized: "Results saved to the \(PhotoLibraryService.albumName) album") : String(localized: "Open the app to view Notifications"))
         await completeBackgroundProcessing(
             title: finalTitle,
             subtitle: finalSubtitle,
@@ -911,9 +1020,9 @@ final class ProcessingCoordinator: ObservableObject {
         guard registerBackgroundHandler(for: identifier) else {
             messageCenter.post(
                 severity: .warning,
-                stage: "后台任务",
-                title: "无法注册后台处理",
-                details: "后台任务标识未获系统许可，请保持 \(AppIdentity.displayName) 在前台。",
+                stage: String(localized: "Background Task"),
+                title: String(localized: "Couldn't Register Background Processing"),
+                details: String(localized: "The background task identifier isn't permitted. Keep \(AppIdentity.displayName) in the foreground."),
                 showsBanner: true
             )
             return
@@ -922,8 +1031,8 @@ final class ProcessingCoordinator: ObservableObject {
         submittedBackgroundIdentifier = identifier
         let request = BGContinuedProcessingTaskRequest(
             identifier: identifier,
-            title: "正在压缩 \(pendingCount) 个项目",
-            subtitle: "准备开始"
+            title: String(localized: "Compressing \(pendingCount) items"),
+            subtitle: String(localized: "Getting ready")
         )
         request.strategy = .queue
         do {
@@ -935,9 +1044,9 @@ final class ProcessingCoordinator: ObservableObject {
             forgetBackgroundIdentifier(identifier)
             messageCenter.post(
                 severity: .warning,
-                stage: "后台任务",
-                title: "无法在后台继续",
-                details: "请保持 \(AppIdentity.displayName) 在前台。\n\(error.localizedDescription)",
+                stage: String(localized: "Background Task"),
+                title: String(localized: "Can't Continue in Background"),
+                details: String(localized: "Keep \(AppIdentity.displayName) in the foreground.\n\(error.localizedDescription)"),
                 showsBanner: true
             )
         }
@@ -971,7 +1080,7 @@ final class ProcessingCoordinator: ObservableObject {
         if #available(iOS 26.0, *) {
             // Lock-screen task text is visible outside the app; keep user media
             // names out of it while retaining queue progress information.
-            backgroundTask?.updateTitle("正在压缩 \(total) 个项目", subtitle: subtitle)
+            backgroundTask?.updateTitle(String(localized: "Compressing \(total) items"), subtitle: subtitle)
         }
     }
 
