@@ -315,6 +315,22 @@ struct InitialScanPreviewView: View {
     var body: some View {
         NavigationStack {
             List {
+                if !coordinator.pendingPreviouslyProcessedIdentifiers.isEmpty {
+                    Section {
+                        Label {
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text("\(coordinator.pendingPreviouslyProcessedIdentifiers.count) selected items are in your conversion history")
+                                    .font(.body.weight(.semibold))
+                                Text("You can convert them again. This updates their history records and keeps previously saved copies in Photos.")
+                                    .font(.footnote)
+                                    .foregroundStyle(.secondary)
+                            }
+                        } icon: {
+                            Image(systemName: "clock.arrow.circlepath")
+                                .foregroundStyle(.orange)
+                        }
+                    }
+                }
                 if coordinator.pendingNonDJICount > 0 {
                     Section {
                         Label {
@@ -353,6 +369,11 @@ struct InitialScanPreviewView: View {
                                 Text("\(item.pixelWidth) × \(item.pixelHeight) · \(sizeDescription(item.estimatedBytes))")
                                     .font(.caption)
                                     .foregroundStyle(.secondary)
+                                if coordinator.pendingPreviouslyProcessedIdentifiers.contains(item.id) {
+                                    Text("In Conversion History")
+                                        .font(.caption2.weight(.medium))
+                                        .foregroundStyle(.orange)
+                                }
                                 if item.source == .other {
                                     Text("Non-DJI/Pocket media")
                                         .font(.caption2.weight(.medium))
@@ -372,7 +393,7 @@ struct InitialScanPreviewView: View {
                     Button("Not Now") { coordinator.completeInitialScanWithoutProcessing() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(coordinator.pendingNonDJICount > 0 ? "Convert Anyway" : "Start Conversion") {
+                    Button(coordinator.pendingNonDJICount > 0 || !coordinator.pendingPreviouslyProcessedIdentifiers.isEmpty ? "Convert Anyway" : "Start Conversion") {
                         coordinator.confirmInitialBatch()
                     }
                         .fontWeight(.semibold)

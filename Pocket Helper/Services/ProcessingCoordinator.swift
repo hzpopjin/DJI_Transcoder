@@ -22,6 +22,7 @@ final class ProcessingCoordinator: ObservableObject {
     @Published var pendingInitialDescriptors: [MediaAssetDescriptor] = []
     @Published private(set) var pendingScanTitle = String(localized: "Recently Added Media")
     @Published private(set) var pendingNonDJICount = 0
+    @Published private(set) var pendingPreviouslyProcessedIdentifiers = Set<String>()
     @Published var showsInitialPreview = false
     @Published private(set) var deleteConfirmationRequestID: UUID?
     @Published private(set) var experimentalVideoConfirmation: ExperimentalVideoConfirmation?
@@ -48,6 +49,9 @@ final class ProcessingCoordinator: ObservableObject {
     private var pendingLaunchedBackgroundTaskStorage: AnyObject?
     private var submittedBackgroundIdentifier: String?
     private var registeredBackgroundIdentifiers = Set<String>()
+    private var backgroundQueueIdentifiers: [String] = []
+    private var backgroundTitle: String?
+    private var backgroundSubtitle: String?
     private var currentJobIdentifier: String?
     private var pendingRemovalIdentifier: String?
     private var lastAutomaticScanDate: Date?
@@ -215,10 +219,15 @@ final class ProcessingCoordinator: ObservableObject {
     func confirmInitialBatch() {
         guard let context = modelContext else { return }
         PocketLog.info("用户确认开始转换，数量=\(pendingInitialDescriptors.count)")
-        enqueue(pendingInitialDescriptors, context: context)
+        enqueue(
+            pendingInitialDescriptors,
+            context: context,
+            allowingReconversion: pendingPreviouslyProcessedIdentifiers
+        )
         pendingInitialDescriptors = []
         pendingScanTitle = String(localized: "Recently Added Media")
         pendingNonDJICount = 0
+        pendingPreviouslyProcessedIdentifiers = []
         showsInitialPreview = false
         settings.completedInitialScan = true
         isQueuePaused = false
@@ -229,22 +238,29 @@ final class ProcessingCoordinator: ObservableObject {
         pendingInitialDescriptors = []
         pendingScanTitle = String(localized: "Recently Added Media")
         pendingNonDJICount = 0
+        pendingPreviouslyProcessedIdentifiers = []
         showsInitialPreview = false
         settings.completedInitialScan = true
     }
 
     func importPickedIdentifiers(_ identifiers: [String]) {
-        guard let context = modelContext else { return }
+        guard modelContext != nil else { return }
         PocketLog.info("用户手动选择素材，identifier 数量=\(identifiers.count)")
+        importResolvedSelection(photoLibrary.resolveSelection(identifiers))
+    }
+
+    func importResolvedSelection(_ resolution: AssetSelectionResolution) {
+        guard let context = modelContext else { return }
         let existing = (try? context.fetch(FetchDescriptor<MediaJob>())) ?? []
-        let existingIDs = Set(existing.map(\.sourceLocalIdentifier))
-        let resolution = photoLibrary.resolveSelection(identifiers)
-        let alreadyQueuedCount = resolution.descriptors.filter { existingIDs.contains($0.id) }.count
-        let descriptors = resolution.descriptors.filter { !existingIDs.contains($0.id) }
+        let queuedIDs = Set(existing.filter { $0.state.isInProcessingQueue }.map(\.sourceLocalIdentifier))
+        let historyIDs = Set(existing.filter { !$0.state.isInProcessingQueue }.map(\.sourceLocalIdentifier))
+        let alreadyQueuedCount = resolution.descriptors.filter { queuedIDs.contains($0.id) }.count
+        let descriptors = resolution.descriptors.filter { !queuedIDs.contains($0.id) }
+        let previouslyProcessedIDs = historyIDs.intersection(descriptors.map(\.id))
 
         if resolution.outputCount > 0 || resolution.unsupportedCount > 0 || alreadyQueuedCount > 0 {
             var reasons: [String] = []
-            if alreadyQueuedCount > 0 { reasons.append(String(localized: "\(alreadyQueuedCount) already in queue or history")) }
+            if alreadyQueuedCount > 0 { reasons.append(String(localized: "\(alreadyQueuedCount) already in queue")) }
             if resolution.outputCount > 0 { reasons.append(String(localized: "\(resolution.outputCount) are \(AppIdentity.displayName) outputs")) }
             if resolution.unsupportedCount > 0 {
                 reasons.append(String(localized: "\(resolution.unsupportedCount) couldn't be read"))
@@ -282,7 +298,8 @@ final class ProcessingCoordinator: ObservableObject {
             descriptors,
             title: String(localized: "Review Selected Media"),
             context: context,
-            requiresConfirmation: nonDJICount > 0
+            requiresConfirmation: nonDJICount > 0 || !previouslyProcessedIDs.isEmpty,
+            previouslyProcessedIdentifiers: previouslyProcessedIDs
         )
     }
 
@@ -336,17 +353,21 @@ final class ProcessingCoordinator: ObservableObject {
 
     func applicationWillResignActive() {
         guard isProcessing else { return }
-        if experimentalVideoConfirmation != nil {
-            PocketLog.info("App 离开前台，取消等待中的高帧率实验性确认")
-            declineExperimentalVideoConversion()
-            return
-        }
         if #available(iOS 26.0, *) {
             PocketLog.info("App 即将进入后台，自动启用持续后台任务")
             submitContinuedProcessingTask()
         } else {
             PocketLog.info("当前系统不支持持续后台压缩；返回 App 后可继续处理")
         }
+    }
+
+    /// Only a real background transition abandons a pending high-frame-rate
+    /// confirmation. Transient inactive phases (notification shade, app switcher,
+    /// a system alert) must not cancel work the user is waiting on.
+    func applicationDidEnterBackground() {
+        guard isProcessing, experimentalVideoConfirmation != nil else { return }
+        PocketLog.info("App 已进入后台，取消等待中的高帧率实验性确认")
+        declineExperimentalVideoConversion()
     }
 
     func pauseProcessing() {
@@ -641,14 +662,16 @@ final class ProcessingCoordinator: ObservableObject {
             overallProgress = 0
             processingTask = nil
             currentJobIdentifier = nil
+            resetBackgroundQueueState()
         }
 
         let candidateIdentifiers = allJobs()
             .filter { [.queued, .paused].contains($0.state) }
             .map(\.sourceLocalIdentifier)
         var wasInterrupted = false
+        var deferredExperimentalCount = 0
         PocketLog.info("队列开始执行，任务数量=\(candidateIdentifiers.count)")
-        setBackgroundProgressTotal(candidateIdentifiers.count)
+        beginBackgroundQueue(candidateIdentifiers)
 
         for (index, jobIdentifier) in candidateIdentifiers.enumerated() {
             guard let job = job(with: jobIdentifier) else { continue }
@@ -675,8 +698,10 @@ final class ProcessingCoordinator: ObservableObject {
                 updateBackgroundTitle(total: candidateIdentifiers.count, filename: job.originalFilename, subtitle: String(localized: "Fetching original from iCloud"))
 
                 let downloadStartedAt = Date()
-                let downloaded = try await photoLibrary.download(descriptor) { value in
-                    coordinator.updateProgress(for: jobIdentifier, value: value * 0.18, index: index, total: totalCount)
+                let downloaded = try await photoLibrary.download(descriptor) { [coordinator] value in
+                    Task { @MainActor [coordinator] in
+                        coordinator.updateProgress(for: jobIdentifier, value: value * 0.18, index: index, total: totalCount)
+                    }
                 }
                 PocketLog.performance("下载", durationMilliseconds: Self.elapsedMilliseconds(since: downloadStartedAt))
                 try Task.checkCancellation()
@@ -691,15 +716,14 @@ final class ProcessingCoordinator: ObservableObject {
                         frameRateMode: frameRateMode,
                         targetBitrate: profile.targetBitrate
                     )
-                    guard shouldContinue else {
+                    if !shouldContinue {
                         PocketLog.info("用户暂不进行 4K\(frameRateMode) 实验性转换：\(job.originalFilename)")
                         job.state = .paused
                         job.errorDetails = String(localized: "4K\(frameRateMode) high-frame-rate conversion is experimental. Start again and confirm to proceed.")
                         try? context.save()
                         photoLibrary.cleanupTemporaryFiles(for: jobIdentifier)
-                        isQueuePaused = true
-                        wasInterrupted = true
-                        break
+                        deferredExperimentalCount += 1
+                        continue
                     }
                 }
 
@@ -813,22 +837,23 @@ final class ProcessingCoordinator: ObservableObject {
             }
         }
 
-        let success = !wasInterrupted && !candidateIdentifiers.contains(where: { job(with: $0)?.state == .failed })
+        let isIncomplete = wasInterrupted || deferredExperimentalCount > 0
+        let success = !isIncomplete && !candidateIdentifiers.contains(where: { job(with: $0)?.state == .failed })
         let completedCount = candidateIdentifiers.filter {
             guard let state = job(with: $0)?.state else { return false }
             return state == .completed || state == .readyToDelete
         }.count
         let failedCount = candidateIdentifiers.filter { job(with: $0)?.state == .failed }.count
-        if wasInterrupted { isQueuePaused = true }
-        PocketLog.info("队列执行结束，success=\(success)，可删除原片=\(readyToDeleteCount)")
-        let finalTitle = wasInterrupted ? String(localized: "Compression Paused") : (success ? String(localized: "Compression Complete") : String(localized: "Some Media Failed"))
-        let finalSubtitle = wasInterrupted ? String(localized: "Open the app to continue") : (success ? String(localized: "Results saved to the \(PhotoLibraryService.albumName) album") : String(localized: "Open the app to view Notifications"))
+        if isIncomplete { isQueuePaused = true }
+        PocketLog.info("队列执行结束，success=\(success)，实验性跳过=\(deferredExperimentalCount)，可删除原片=\(readyToDeleteCount)")
+        let finalTitle = isIncomplete ? String(localized: "Compression Paused") : (success ? String(localized: "Compression Complete") : String(localized: "Some Media Failed"))
+        let finalSubtitle = isIncomplete ? String(localized: "Open the app to continue") : (success ? String(localized: "Results saved to the \(PhotoLibraryService.albumName) album") : String(localized: "Open the app to view Notifications"))
         await completeBackgroundProcessing(
             title: finalTitle,
             subtitle: finalSubtitle,
             completedCount: completedCount,
             failedCount: failedCount,
-            wasInterrupted: wasInterrupted,
+            didFinish: !isIncomplete,
             success: success
         )
     }
@@ -843,7 +868,8 @@ final class ProcessingCoordinator: ObservableObject {
         _ descriptors: [MediaAssetDescriptor],
         title: String,
         context: ModelContext,
-        requiresConfirmation: Bool = false
+        requiresConfirmation: Bool = false,
+        previouslyProcessedIdentifiers: Set<String> = []
     ) {
         let nonDJICount = descriptors.filter { $0.source == .other }.count
         if settings.autoConvert, !requiresConfirmation {
@@ -854,6 +880,7 @@ final class ProcessingCoordinator: ObservableObject {
             PocketLog.info("扫描完成，等待用户开始转换，数量=\(descriptors.count)")
             pendingScanTitle = title
             pendingNonDJICount = nonDJICount
+            pendingPreviouslyProcessedIdentifiers = previouslyProcessedIdentifiers
             pendingInitialDescriptors = descriptors
             showsInitialPreview = true
         }
@@ -876,10 +903,34 @@ final class ProcessingCoordinator: ObservableObject {
         }
     }
 
-    private func enqueue(_ descriptors: [MediaAssetDescriptor], context: ModelContext) {
-        let existingIDs = Set(allJobs().map(\.sourceLocalIdentifier))
-        for descriptor in descriptors where !existingIDs.contains(descriptor.id) {
-            context.insert(MediaJob(descriptor: descriptor, state: .queued))
+    private func enqueue(
+        _ descriptors: [MediaAssetDescriptor],
+        context: ModelContext,
+        allowingReconversion identifiers: Set<String> = []
+    ) {
+        var existingJobs = Dictionary(uniqueKeysWithValues: allJobs().map { ($0.sourceLocalIdentifier, $0) })
+        for descriptor in descriptors {
+            if let job = existingJobs[descriptor.id] {
+                // A source has one persistent record. Only explicitly confirmed
+                // history selections may reuse it; scans never requeue history.
+                guard identifiers.contains(descriptor.id), !job.state.isInProcessingQueue else { continue }
+                job.state = .queued
+                job.progress = 0
+                job.errorDetails = nil
+                job.completedAt = nil
+                job.outputLocalIdentifier = nil
+                job.outputFilename = nil
+                job.outputBytes = 0
+                job.originalFilename = descriptor.originalFilename
+                job.originalBytes = descriptor.estimatedBytes
+                job.mediaKind = descriptor.kind
+                job.retryCount = 0
+                confirmedExperimentalVideoIdentifiers.remove(descriptor.id)
+            } else {
+                let job = MediaJob(descriptor: descriptor, state: .queued)
+                context.insert(job)
+                existingJobs[descriptor.id] = job
+            }
         }
         try? context.save()
     }
@@ -999,6 +1050,7 @@ final class ProcessingCoordinator: ObservableObject {
                 self?.pauseProcessing()
             }
         }
+        resyncBackgroundTask(task)
         guard modelContext != nil else {
             PocketLog.debug("后台任务等待 SwiftData 配置完成：\(task.identifier)")
             pendingLaunchedBackgroundTask = task
@@ -1080,7 +1132,10 @@ final class ProcessingCoordinator: ObservableObject {
         if #available(iOS 26.0, *) {
             // Lock-screen task text is visible outside the app; keep user media
             // names out of it while retaining queue progress information.
-            backgroundTask?.updateTitle(String(localized: "Compressing \(total) items"), subtitle: subtitle)
+            let title = String(localized: "Compressing \(total) items")
+            backgroundTitle = title
+            backgroundSubtitle = subtitle
+            backgroundTask?.updateTitle(title, subtitle: subtitle)
         }
     }
 
@@ -1096,15 +1151,42 @@ final class ProcessingCoordinator: ObservableObject {
         set { pendingLaunchedBackgroundTaskStorage = newValue }
     }
 
+    /// A queue started in the foreground keeps running after the system delivers
+    /// the continued processing task, so that task would otherwise report no
+    /// progress at all. The scheduler expires tasks that appear stalled.
+    @available(iOS 26.0, *)
+    private func resyncBackgroundTask(_ task: BGContinuedProcessingTask) {
+        let total = backgroundQueueIdentifiers.count
+        guard total > 0 else { return }
+        if let backgroundTitle {
+            task.updateTitle(backgroundTitle, subtitle: backgroundSubtitle ?? String(localized: "Compressing"))
+        }
+        let units = Self.backgroundProgressUnits(total)
+        task.progress.totalUnitCount = Int64(units)
+        task.progress.completedUnitCount = Int64(min(max(overallProgress, 0), 1) * Double(units))
+        PocketLog.debug("已为下发的持续后台任务回填进度：总数=\(total)，比例=\(String(format: "%.2f", overallProgress))")
+    }
+
+    private func beginBackgroundQueue(_ identifiers: [String]) {
+        backgroundQueueIdentifiers = identifiers
+        setBackgroundProgressTotal(identifiers.count)
+    }
+
+    private func resetBackgroundQueueState() {
+        backgroundQueueIdentifiers = []
+        backgroundTitle = nil
+        backgroundSubtitle = nil
+    }
+
     private func setBackgroundProgressTotal(_ total: Int) {
         if #available(iOS 26.0, *) {
-            backgroundTask?.progress.totalUnitCount = Int64(max(1, total * 1000))
+            backgroundTask?.progress.totalUnitCount = Int64(Self.backgroundProgressUnits(total))
         }
     }
 
     private func setBackgroundProgress(_ value: Double, total: Int) {
         if #available(iOS 26.0, *) {
-            backgroundTask?.progress.completedUnitCount = Int64(value * Double(max(1, total * 1000)))
+            backgroundTask?.progress.completedUnitCount = Int64(min(max(value, 0), 1) * Double(Self.backgroundProgressUnits(total)))
         }
     }
 
@@ -1113,13 +1195,15 @@ final class ProcessingCoordinator: ObservableObject {
         subtitle: String,
         completedCount: Int,
         failedCount: Int,
-        wasInterrupted: Bool,
+        didFinish: Bool,
         success: Bool
     ) async {
         guard #available(iOS 26.0, *) else { return }
         let activeBackgroundTask = backgroundTask
         activeBackgroundTask?.updateTitle(title, subtitle: subtitle)
-        if activeBackgroundTask != nil, !wasInterrupted {
+        // During conversion, BGContinuedProcessingTask owns the system's
+        // app-icon + progress-ring presentation. A second activity displaces it.
+        if activeBackgroundTask != nil, didFinish {
             await CompletionActivityManager.shared.showCompletion(
                 completedCount: completedCount,
                 failedCount: failedCount
@@ -1128,6 +1212,10 @@ final class ProcessingCoordinator: ObservableObject {
         activeBackgroundTask?.setTaskCompleted(success: success)
         finishBackgroundRequest()
         self.backgroundTask = nil
+    }
+
+    nonisolated private static func backgroundProgressUnits(_ total: Int) -> Int {
+        max(1, total * 1000)
     }
 
     nonisolated private static func elapsedMilliseconds(since start: Date) -> Int {

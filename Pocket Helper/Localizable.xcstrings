@@ -84,7 +84,18 @@
         }
       }
     },
+    "%lld already in queue" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 个已在待处理队列中"
+          }
+        }
+      }
+    },
     "%lld already in queue or history" : {
+      "extractionState" : "stale",
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
@@ -157,6 +168,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "有 %lld 个项目没有可用的照片图库标识。请确认素材已完整下载到系统相册并允许完整照片访问。"
+          }
+        }
+      }
+    },
+    "%lld selected items are in your conversion history" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你选择的 %lld 个素材已在转换历史记录中"
           }
         }
       }
@@ -1322,6 +1343,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "无法保存历史记录的变更，请稍后重试。系统照片中的照片和视频未被删除。"
+          }
+        }
+      }
+    },
+    "In Conversion History" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已在转换历史记录中"
           }
         }
       }
@@ -3203,6 +3234,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "完整照片授权后，检测 DJI Album 新素材；也能手动选择照片和视频，确认后开始转换。"
+          }
+        }
+      }
+    },
+    "You can convert them again. This updates their history records and keeps previously saved copies in Photos." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "可以再次转换。转换后将更新这些素材的历史记录，之前已保存到相册的副本会保留。"
           }
         }
       }

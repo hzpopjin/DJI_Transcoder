@@ -49,6 +49,7 @@ struct ContentView: View {
                 coordinator.applicationWillResignActive()
             case .background:
                 hasEnteredBackground = true
+                coordinator.applicationDidEnterBackground()
             @unknown default:
                 break
             }

@@ -307,7 +307,7 @@ final class PhotoLibraryService: NSObject {
         return PickerAssetResolution(identifiers: uniqueIdentifiers, unresolvedCount: unresolvedCount)
     }
 
-    func download(_ descriptor: MediaAssetDescriptor, progress: @escaping (Double) -> Void) async throws -> DownloadedMedia {
+    func download(_ descriptor: MediaAssetDescriptor, progress: @escaping @Sendable (Double) -> Void) async throws -> DownloadedMedia {
         PocketLog.info("开始获取原始资源：\(descriptor.originalFilename)，类型=\(descriptor.kind.rawValue)")
         guard let asset = PHAsset.fetchAssets(withLocalIdentifiers: [descriptor.id], options: nil).firstObject else {
             throw PipelineError.resourceMissing(descriptor.originalFilename)
@@ -508,7 +508,7 @@ final class PhotoLibraryService: NSObject {
         }
     }
 
-    private func write(_ resource: PHAssetResource, to url: URL, progress: @escaping (Double) -> Void) async throws {
+    private func write(_ resource: PHAssetResource, to url: URL, progress: @escaping @Sendable (Double) -> Void) async throws {
         try? FileManager.default.removeItem(at: url)
         let options = PHAssetResourceRequestOptions()
         options.isNetworkAccessAllowed = true
