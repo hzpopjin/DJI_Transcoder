@@ -13,7 +13,7 @@ Pocket Helper 是最低支持 iOS 18 的 SwiftUI App，用于将 DJI 相机素�
 - 输出先完成文件级校验，再保存到照片图库和 `Pocket Helper` 专用相簿。
 - 只有成功保存且校验通过的任务才允许删除原片。
 
-项目仅使用 Apple 原生框架：SwiftUI、SwiftData、PhotoKit、AVFoundation、Image I/O、BackgroundTasks、ActivityKit、WidgetKit 和 OSLog。
+媒体处理使用 Apple 原生框架：SwiftUI、SwiftData、PhotoKit、AVFoundation、Image I/O、BackgroundTasks、ActivityKit、WidgetKit 和 OSLog。版本介绍界面另依赖 WhatsNewKit 2.2.1（MIT），由 Swift Package Manager 管理。
 
 ## 2. 工程配置
 
