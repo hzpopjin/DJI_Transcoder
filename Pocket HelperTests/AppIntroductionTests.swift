@@ -3,20 +3,24 @@ import XCTest
 
 @MainActor
 final class AppIntroductionTests: XCTestCase {
+    func testReleaseNotesMatchInstalledVersion() {
+        XCTAssertEqual(AppIntroduction.releaseVersion, Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String)
+    }
+
     func testFirstLaunchShowsGuideBeforeReleaseNotes() {
         XCTAssertEqual(destination(completed: false, seen: ""), .welcome)
     }
 
     func testCompletedCurrentReleaseGoesStraightToApp() {
-        XCTAssertNil(destination(completed: true, seen: "1.0"))
+        XCTAssertNil(destination(completed: true, seen: AppIntroduction.releaseVersion))
     }
 
     func testNewReleaseShowsWhatsNewWithoutRepeatingGuide() {
-        XCTAssertEqual(destination(completed: true, seen: "0.9"), .whatsNew)
+        XCTAssertEqual(destination(completed: true, seen: "1.0"), .whatsNew)
     }
 
     func testUnfinishedGuideResumesEvenIfReleaseWasMarkedSeen() {
-        XCTAssertEqual(destination(completed: false, seen: "1.0"), .welcome)
+        XCTAssertEqual(destination(completed: false, seen: AppIntroduction.releaseVersion), .welcome)
     }
 
     func testExistingGuideCompletionWithMissingReleaseShowsWhatsNew() {
@@ -27,7 +31,7 @@ final class AppIntroductionTests: XCTestCase {
         IntroductionDestination.automatic(
             hasCompletedGuide: completed,
             lastSeenRelease: seen,
-            currentRelease: "1.0"
+            currentRelease: AppIntroduction.releaseVersion
         )
     }
 }

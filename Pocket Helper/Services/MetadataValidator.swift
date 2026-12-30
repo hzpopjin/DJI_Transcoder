@@ -262,7 +262,9 @@ struct MetadataValidator {
         } else {
             guard abs(source.dimensions.width - output.dimensions.width) <= 2,
                   abs(source.dimensions.height - output.dimensions.height) <= 2 else {
-                throw PipelineError.validationFailed(String(localized: "Video pixel dimensions changed"))
+                let original = "\(Int(source.dimensions.width)) × \(Int(source.dimensions.height))"
+                let actual = "\(Int(output.dimensions.width)) × \(Int(output.dimensions.height))"
+                throw PipelineError.validationFailed(String(localized: "Video pixel dimensions changed from \(original) to \(actual)"))
             }
         }
     }
@@ -275,7 +277,7 @@ struct MetadataValidator {
         return VideoOrientation(quarterTurns: normalizedTurns, mirrored: determinant < 0)
     }
 
-    private nonisolated static func bitDepth(from description: CMFormatDescription) -> Int? {
+    nonisolated static func bitDepth(from description: CMFormatDescription) -> Int? {
         guard let extensions = CMFormatDescriptionGetExtensions(description) as? [CFString: Any] else { return nil }
         if let number = number(extensions[kCMFormatDescriptionExtension_BitsPerComponent]) {
             return number.intValue

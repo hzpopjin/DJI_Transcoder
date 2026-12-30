@@ -122,7 +122,7 @@ final class QueueResetTests: XCTestCase {
         try fixture.context.save()
         fixture.coordinator.pauseProcessing()
 
-        XCTAssertFalse(fixture.coordinator.canClearPendingQueue)
+        XCTAssertFalse(try fixture.canClearPendingQueue())
         fixture.coordinator.resetPendingJobs()
 
         XCTAssertEqual(paused.state, .queued)
@@ -132,7 +132,7 @@ final class QueueResetTests: XCTestCase {
         XCTAssertNil(paused.errorDetails)
         XCTAssertNil(paused.completedAt)
         XCTAssertFalse(fixture.coordinator.isQueuePaused)
-        XCTAssertTrue(fixture.coordinator.canClearPendingQueue)
+        XCTAssertTrue(try fixture.canClearPendingQueue())
         XCTAssertEqual(skipped.state, .skipped)
 
         fixture.coordinator.resetPendingJobs()
@@ -140,7 +140,7 @@ final class QueueResetTests: XCTestCase {
         let reader = ModelContext(fixture.container)
         XCTAssertEqual(Set(try reader.fetch(FetchDescriptor<MediaJob>()).map(\.sourceLocalIdentifier)), preserved)
         XCTAssertEqual(completed.outputLocalIdentifier, "saved-copy")
-        XCTAssertFalse(fixture.coordinator.canClearPendingQueue)
+        XCTAssertFalse(try fixture.canClearPendingQueue())
         fixture.coordinator.resetPendingJobs()
         XCTAssertEqual(try fixture.context.fetchCount(FetchDescriptor<MediaJob>()), 3)
     }
@@ -161,7 +161,7 @@ final class QueueResetTests: XCTestCase {
             try? FileManager.default.removeItem(at: completedDirectory)
         }
 
-        XCTAssertTrue(fixture.coordinator.canClearPendingQueue)
+        XCTAssertTrue(try fixture.canClearPendingQueue())
         fixture.coordinator.resetPendingJobs()
 
         XCTAssertFalse(FileManager.default.fileExists(atPath: queuedDirectory.path))
@@ -182,6 +182,22 @@ final class QueueResetTests: XCTestCase {
         XCTAssertEqual(queued.state, .queued)
         fixture.coordinator.pauseProcessing()
         await Task.yield()
+    }
+
+    func testBatchOutcomeUsesCurrentStatesAndOmitsRemovedRecords() throws {
+        let fixture = try makeFixture()
+        let jobs = [ProcessingState.queued, .paused, .skipped, .completed, .readyToDelete, .failed, .completed]
+            .map(fixture.insert)
+        _ = fixture.insert(.failed) // A failure from an earlier batch.
+        try fixture.context.save()
+        jobs[0].state = .completed
+        fixture.context.delete(jobs[6])
+        for _ in 0..<2 {
+            let counts = ProcessingCoordinator.outcomeCounts(for: jobs)
+            XCTAssertEqual(counts.completed, 3)
+            XCTAssertEqual(counts.failed, 1)
+            try fixture.context.save()
+        }
     }
 
     private func makeFixture() throws -> Fixture {
@@ -217,6 +233,10 @@ final class QueueResetTests: XCTestCase {
                 transcoder: MediaTranscoder()
             )
             coordinator.configure(context: context)
+        }
+
+        func canClearPendingQueue() throws -> Bool {
+            coordinator.canClearPendingQueue(try context.fetch(MediaJob.processingQueue))
         }
 
         func insert(_ state: ProcessingState) -> MediaJob {

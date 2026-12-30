@@ -252,6 +252,16 @@
         }
       }
     },
+    "About %@" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "约 %@"
+          }
+        }
+      }
+    },
     "Adjust video and photo quality and file names in Settings. Defaults are fine for first use." : {
       "localizations" : {
         "zh-Hans" : {
@@ -338,16 +348,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "有限访问时不进行自动扫描。若要导入其他素材，请先将其加入允许访问的照片，再重新选择。"
-          }
-        }
-      }
-    },
-    "Available After Conversion" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "转换后确定"
           }
         }
       }
@@ -458,6 +458,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "无法打开本机记录"
+          }
+        }
+      }
+    },
+    "Can't read the original audio or metadata track" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法读取原始音轨或元数据轨道"
           }
         }
       }
@@ -1086,6 +1096,16 @@
         }
       }
     },
+    "Estimated output: %@" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "预计输出约 %@"
+          }
+        }
+      }
+    },
     "Estimated sizes are for reference; every output is re-validated before saving." : {
       "extractionState" : "stale",
       "localizations" : {
@@ -1187,12 +1207,12 @@
         }
       }
     },
-    "Finds new media in your DJI album" : {
+    "Follow long video conversions as they run. The queue stays more responsive even with a large history." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "发现 DJI 相簿新素材"
+            "value" : "长视频转换时会持续更新进度。即使历史记录很多，查看和操作队列也更流畅。"
           }
         }
       }
@@ -1327,6 +1347,16 @@
         }
       }
     },
+    "High-resolution video compression" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "高分辨率视频压缩"
+          }
+        }
+      }
+    },
     "History" : {
       "localizations" : {
         "zh-Hans" : {
@@ -1391,6 +1421,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "包含 %lld 个非 DJI/Pocket 素材"
+          }
+        }
+      }
+    },
+    "Insufficient media information" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "素材信息不足，无法估算"
           }
         }
       }
@@ -1492,6 +1532,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "当前为有限照片权限，自动扫描已关闭。你仍可手动选择素材。"
+          }
+        }
+      }
+    },
+    "Live conversion progress" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "实时查看转换进度"
           }
         }
       }
@@ -2176,22 +2226,22 @@
         }
       }
     },
-    "Photos, videos & Live Photos" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "照片、视频与 Live Photo"
-          }
-        }
-      }
-    },
     "Preview" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "预览"
+          }
+        }
+      }
+    },
+    "Preview output sizes" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "转换前预估大小"
           }
         }
       }
@@ -2242,16 +2292,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "处理已取消"
-          }
-        }
-      }
-    },
-    "Progress and results at a glance" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "进度与结果，一目了然"
           }
         }
       }
@@ -2544,6 +2584,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "扫描"
+          }
+        }
+      }
+    },
+    "See the estimated size of each item and the total for your selection at the current quality settings." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "根据当前画质预估输出大小。多选时可查看每项大小和总大小。"
           }
         }
       }
@@ -2898,6 +2948,16 @@
         }
       }
     },
+    "This device can't encode HEVC at the original resolution" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此设备无法按原始分辨率编码 HEVC 视频"
+          }
+        }
+      }
+    },
     "This device doesn't support HEVC export" : {
       "localizations" : {
         "zh-Hans" : {
@@ -3118,12 +3178,12 @@
         }
       }
     },
-    "Video pixel dimensions changed" : {
+    "Video pixel dimensions changed from %@ to %@" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "视频像素尺寸发生变化"
+            "value" : "视频像素尺寸从 %@ 变为 %@"
           }
         }
       }
@@ -3148,12 +3208,12 @@
         }
       }
     },
-    "Videos become HEVC, photos become HEIF. Live Photos supported, with separate controls for compression quality and motion resolution." : {
+    "Videos larger than 4K UHD now keep their original resolution and frame timing, including variable-frame-rate screen recordings." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "视频转为 HEVC，照片转为 HEIF。支持 Live Photo，可分别调整压缩质量与动态部分分辨率。"
+            "value" : "超过 4K UHD 的视频可按原分辨率压缩，录屏的可变帧率也会保留。"
           }
         }
       }
@@ -3198,16 +3258,6 @@
         }
       }
     },
-    "Watch progress, pause or resume the queue, and review results in History. New copies are saved to the %@ album in Photos." : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "查看进度、暂停或继续队列，在「历史」查看结果。新副本保存在系统照片的「%@」相簿。"
-          }
-        }
-      }
-    },
     "What’s New" : {
       "localizations" : {
         "zh-Hans" : {
@@ -3224,16 +3274,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "打开 App 时会自动检查 DJI Album 中今天尚未处理的%@。"
-          }
-        }
-      }
-    },
-    "With full photo access it detects new media in DJI Album; you can also pick photos and videos manually and confirm before converting." : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "完整照片授权后，检测 DJI Album 新素材；也能手动选择照片和视频，确认后开始转换。"
           }
         }
       }

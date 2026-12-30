@@ -31,7 +31,7 @@ final class AppIdentityTests: XCTestCase {
         // Verify the policy resource follows the same name without falling back to the other language.
         let policy = try XCTUnwrap(bundle.url(forResource: "PrivacyPolicy", withExtension: "html"))
         let html = try String(contentsOf: policy, encoding: .utf8)
-        XCTAssertTrue(html.contains("适用于 \(name) 1.0"))
+        XCTAssertTrue(html.contains("适用于 \(name) \(AppIntroduction.installedVersion)"))
         return name
     }
 }

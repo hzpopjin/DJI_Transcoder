@@ -156,6 +156,7 @@ PhotoKit `.limited` 权限下不自动扫描相簿，只允许用户使用 Photo
 - 位于 `DJI Album`，或文件名具有明确 DJI 特征的素材标记为 DJI 来源。
 - 其他来源的普通照片、视频和 Live Photo 仍然支持转换，但必须进入确认页；即使开启自动转换也不会跳过这次确认。
 - 确认页显示非 DJI/Pocket 数量，并将对应行标为“非 DJI/Pocket 素材”。
+- 确认页按当前画质预估总大小，多选时也显示每项估算。视频使用与转码相同的分辨率、帧率和目标码率规则。预览先按 30 fps 或高帧率标记估算，再仅读取本机视频轨道的实际帧率，不触发 iCloud 原片下载。照片按像素数和画质估算，Live Photo 另计动态部分，时长未知时按 3 秒估算。估算值不参与实际节省空间统计或删除判断。
 - 已在待处理队列（包括暂停、失败）的任务、`Pocket Helper` 输出副本和无法读取的项目会显示横幅并写入消息中心，不允许静默无响应。
 - 手动选择历史记录中的素材允许再次转换：预览页提示数量并标记对应素材，即使开启自动转换也必须确认。确认后复用该素材的唯一任务记录，清除上次转换结果状态；历史记录随本次转换更新，已保存到相册的副本保留。取消预览不会修改原记录，自动扫描仍排除历史素材。
 - 只有直接标识和 Live Photo 配对资源回退都失败时，才提示用户确认素材已保存到系统相册、iCloud 原片已下载及权限状态。
@@ -194,8 +195,10 @@ queued → downloading → transcoding → validating → saving
 
 ## 8. 视频管线
 
-`MediaTranscoder.exportHEVC` 使用 `AVAssetExportSession` 和 `AVAssetExportPresetHEVCHighestQuality`：
+`MediaTranscoder.exportHEVC` 根据视频尺寸选择导出方式。
 
+- 普通视频长边超过 3840 或短边超过 2160 时，使用 `AVAssetReader` 和 `AVAssetWriter` 按视频轨道原始宽高写入 HEVC，单独保留方向变换，沿用原始采样时间戳，透传音轨和定时元数据。目标码率用于视频轨道，预览另计约 128 kbps 的音频。设备无法按原尺寸编码时报告失败，不降低校验要求。
+- 其余普通视频与 Live Photo 动态部分沿用 `AVAssetExportSession` 的 `AVAssetExportPresetHEVCHighestQuality`。文件大小限制包含音频。
 - 输出 MOV/HEVC。
 - 保留方向、时长、帧率、音轨、顶层 metadata 和兼容的 metadata tracks。
 - 目标码率使用 720P30、1080P30、4K30 三个锚点，按输出像素数插值，并按实际帧率调整。
@@ -215,6 +218,7 @@ queued → downloading → transcoding → validating → saving
 验证至少包括：
 
 - 输出存在 HEVC 视频轨道。
+- 普通视频显示宽高与原片各相差不超过 2 像素，方向变换一致。
 - 时长误差不超过 0.12 秒。
 - 输入为 HDR 时输出仍具有 HDR 色彩描述。
 - 输入含音轨时输出不能丢失全部音轨。
@@ -360,8 +364,7 @@ xcodebuild \
 - 动态持续后台任务标识注册。
 - 自动扫描首次允许、冷却期拒绝和冷却结束后允许。
 - 完成实时活动的两分钟保留策略与成功/失败数量状态。
-
-当前完整测试共 16 项。
+- 超 4K 视频的导出方式、帧率与画质对估算结果的影响、Live Photo 动态尺寸限制、混合批次大小和无效元数据处理。
 
 ## 17. Test_Assets 约束
 

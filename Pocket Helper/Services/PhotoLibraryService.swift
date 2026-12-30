@@ -1,3 +1,4 @@
+import AVFoundation
 import CoreLocation
 import Foundation
 import Photos
@@ -13,7 +14,7 @@ final class PhotoLibraryService: NSObject {
     private let resourceManager = PHAssetResourceManager.default()
     private var outputAlbum: PHAssetCollection?
 
-    private final class ResourceDataRequestState: @unchecked Sendable {
+    private nonisolated final class ResourceDataRequestState: @unchecked Sendable {
         private let lock = NSLock()
         private var requestID: PHAssetResourceDataRequestID?
         private var continuation: CheckedContinuation<Void, Error>?
@@ -212,9 +213,7 @@ final class PhotoLibraryService: NSObject {
             }
             guard !excluded.contains(asset.localIdentifier) else { return }
 
-            let sizes = resources.map { Self.resourceSize($0) }
-            let bytes = sizes.allSatisfy { $0 > 0 } ? sizes.reduce(Int64(0), +) : 0
-            descriptors.append(MediaAssetDescriptor(asset: asset, resource: primary, estimatedBytes: bytes, source: .dji))
+            descriptors.append(Self.descriptor(for: asset, primary: primary, resources: resources, source: .dji))
         }
         PocketLog.info("自动扫描完成，发现待处理素材=\(descriptors.count)，已记录当前素材=\(observedIdentifiers.count)")
         return AssetDiscoveryResult(
@@ -242,12 +241,10 @@ final class PhotoLibraryService: NSObject {
             }
             let resources = PHAssetResource.assetResources(for: asset)
             guard let primary = Self.primaryResource(from: resources, for: asset) else { return }
-            let sizes = resources.map { Self.resourceSize($0) }
-            let bytes = sizes.allSatisfy { $0 > 0 } ? sizes.reduce(Int64(0), +) : 0
             let source: MediaSource = djiIDs.contains(asset.localIdentifier) || Self.looksLikeDJI(filename: primary.originalFilename)
                 ? .dji
                 : .other
-            descriptors.append(MediaAssetDescriptor(asset: asset, resource: primary, estimatedBytes: bytes, source: source))
+            descriptors.append(Self.descriptor(for: asset, primary: primary, resources: resources, source: source))
             resolvedCount += 1
         }
         let unsupportedCount = max(0, identifiers.count - resolvedCount - outputCount)
@@ -653,6 +650,51 @@ final class PhotoLibraryService: NSObject {
             ? fallback
             : URL(fileURLWithPath: resource.originalFilename).pathExtension
         return "\(original).\(ext)"
+    }
+
+    private static func descriptor(
+        for asset: PHAsset, primary: PHAssetResource, resources: [PHAssetResource], source: MediaSource
+    ) -> MediaAssetDescriptor {
+        let motion = resources.first { [.pairedVideo, .fullSizePairedVideo].contains($0.type) }
+        // Count only the original resources that download() actually reads.
+        var bytes = resourceSize(primary)
+        if asset.mediaSubtypes.contains(.photoLive) {
+            let motionBytes = motion.map(resourceSize) ?? 0
+            bytes = bytes > 0 && motionBytes > 0 ? bytes + motionBytes : 0
+        }
+        return MediaAssetDescriptor(
+            asset: asset, resource: primary, estimatedBytes: bytes, source: source, motion: motion
+        )
+    }
+
+    /// Refine the preview one local video at a time, without fetching originals from iCloud.
+    @concurrent
+    static func localFrameRates(for identifiers: [String]) async -> [String: Double] {
+        guard !identifiers.isEmpty else { return [:] }
+        let assets = PHAsset.fetchAssets(withLocalIdentifiers: identifiers, options: nil)
+        let options = PHVideoRequestOptions()
+        options.version = .original
+        options.isNetworkAccessAllowed = false
+        var rates: [String: Double] = [:]
+        for index in 0..<assets.count {
+            guard !Task.isCancelled else { break }
+            let item = assets.object(at: index)
+            let (stream, result) = AsyncStream<AVAsset>.makeStream()
+            let request = PHImageManager.default().requestAVAsset(forVideo: item, options: options) { asset, _, _ in
+                if let asset { result.yield(asset) }
+                result.finish()
+            }
+            result.onTermination = { reason in
+                if case .cancelled = reason { PHImageManager.default().cancelImageRequest(request) }
+            }
+            for await asset in stream {
+                if let track = try? await asset.loadTracks(withMediaType: .video).first,
+                   let fps = try? await track.load(.nominalFrameRate), fps.isFinite, fps > 0 {
+                    rates[item.localIdentifier] = Double(fps)
+                }
+            }
+        }
+        return rates
     }
 
     private static func resourceSize(_ resource: PHAssetResource) -> Int64 {

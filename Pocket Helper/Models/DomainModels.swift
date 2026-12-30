@@ -1,3 +1,4 @@
+import CoreGraphics
 import Foundation
 import Photos
 
@@ -150,6 +151,38 @@ struct VideoEncodingProfile: Sendable, Equatable {
     let frameRate: Double
     let targetBitrate: Double
 
+    // The device-dependent HEVC preset can resize either edge beyond UHD.
+    nonisolated var needsExplicitDimensions: Bool {
+        max(width, height) > 3840 || min(width, height) > 2160
+    }
+
+    nonisolated static func make(
+        size: CGSize, frameRate: Double, quality: VideoQuality, maximumSize: CGSize? = nil
+    ) -> VideoEncodingProfile {
+        var scale = 1.0
+        if let maximumSize {
+            scale = min(
+                1,
+                max(maximumSize.width, maximumSize.height) / max(size.width, size.height),
+                min(maximumSize.width, maximumSize.height) / min(size.width, size.height)
+            )
+        }
+        let width = max(2, Int(size.width * scale / 2) * 2)
+        let height = max(2, Int(size.height * scale / 2) * 2)
+        let fps = frameRate.isFinite && frameRate > 0 ? frameRate : 30
+        return VideoEncodingProfile(
+            width: width, height: height, frameRate: fps,
+            targetBitrate: VideoBitratePolicy.targetBitrate(
+                width: width, height: height, frameRate: fps, quality: quality
+            )
+        )
+    }
+
+    nonisolated func targetBytes(duration: TimeInterval) -> Int64? {
+        guard duration.isFinite, duration > 0 else { return nil }
+        return Int64(exactly: (max(1, duration) * targetBitrate / 8).rounded())
+    }
+
     var experimentalFrameRate: Int? {
         let longEdge = max(width, height)
         let shortEdge = min(width, height)
@@ -180,7 +213,7 @@ enum VideoBitratePolicy {
     }
 
     nonisolated static func baseBitrate(width: Int, height: Int) -> Double {
-        let pixels = Double(max(1, width) * max(1, height))
+        let pixels = Double(max(1, width)) * Double(max(1, height))
         let p720 = Double(1280 * 720)
         let p1080 = Double(1920 * 1080)
         let p4K = Double(3840 * 2160)
@@ -311,10 +344,13 @@ struct MediaAssetDescriptor: Identifiable, Sendable {
     let pixelWidth: Int
     let pixelHeight: Int
     let source: MediaSource
+    var duration: TimeInterval = 0
+    var frameRateHint: Double = 30
+    var motionSize: CGSize?
 }
 
 extension MediaAssetDescriptor {
-    init(asset: PHAsset, resource: PHAssetResource, estimatedBytes: Int64, source: MediaSource) {
+    init(asset: PHAsset, resource: PHAssetResource, estimatedBytes: Int64, source: MediaSource, motion: PHAssetResource?) {
         id = asset.localIdentifier
         kind = asset.mediaSubtypes.contains(.photoLive) ? .livePhoto : (asset.mediaType == .video ? .video : .photo)
         originalFilename = resource.originalFilename
@@ -323,6 +359,11 @@ extension MediaAssetDescriptor {
         pixelWidth = asset.pixelWidth
         pixelHeight = asset.pixelHeight
         self.source = source
+        duration = asset.duration
+        frameRateHint = asset.mediaSubtypes.contains(.videoHighFrameRate) ? 120 : 30
+        if let motion, motion.pixelWidth > 0, motion.pixelHeight > 0 {
+            motionSize = CGSize(width: motion.pixelWidth, height: motion.pixelHeight)
+        }
     }
 }
 
@@ -350,7 +391,7 @@ struct AssetDiscoveryResult: Sendable {
 /// happen between installing the continuation and receiving the request ID.
 /// Keeping this transition state explicit makes it impossible to install a
 /// continuation or request ID after the request has already terminated.
-struct ResourceRequestLifecycle: Sendable, Equatable {
+nonisolated struct ResourceRequestLifecycle: Sendable, Equatable {
     private(set) var isTerminated = false
     private(set) var continuationInstalled = false
     private(set) var requestIDInstalled = false

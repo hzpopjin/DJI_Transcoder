@@ -1,4 +1,5 @@
 import AVFoundation
+import CoreGraphics
 import CoreMedia
 import Foundation
 import ImageIO
@@ -93,7 +94,7 @@ actor MediaTranscoder {
         progress: @escaping @Sendable (Double) -> Void
     ) async throws -> TranscodeResult {
         let startedAt = Date()
-        let output = media.primaryURL.deletingLastPathComponent().appendingPathComponent("output.mov")
+        let output = media.primaryURL.deletingLastPathComponent().appendingPathComponent("\(UUID().uuidString).mov")
         try await exportHEVC(
             sourceURL: media.primaryURL,
             outputURL: output,
@@ -245,14 +246,10 @@ actor MediaTranscoder {
             quality: quality,
             maximumSize: maximumSize
         )
-        let (asset, videoTrack) = try await makeExportComposition(sourceAsset: sourceAsset)
-        guard let session = AVAssetExportSession(asset: asset, presetName: AVAssetExportPresetHEVCHighestQuality) else {
-            throw PipelineError.unsupported(String(localized: "This device doesn't support HEVC export"))
-        }
         let duration = try await sourceAsset.load(.duration)
-        let targetBytes = Int64(max(1, CMTimeGetSeconds(duration)) * profile.targetBitrate / 8)
-        session.fileLengthLimit = targetBytes
-        session.shouldOptimizeForNetworkUse = true
+        guard duration.seconds.isFinite, duration.seconds > 0 else {
+            throw PipelineError.unsupported(String(localized: "Can't read video duration"))
+        }
         PocketLog.performance(
             "视频输入",
             width: profile.width,
@@ -261,6 +258,55 @@ actor MediaTranscoder {
             targetBitrate: Int64(profile.targetBitrate.rounded())
         )
 
+        progress(0.05)
+        let exportStartedAt = Date()
+        do {
+            if contentIdentifier == nil, maximumSize == nil, profile.needsExplicitDimensions {
+                try await exportNativeSizeVideo(
+                    sourceAsset, to: outputURL, profile: profile, duration: duration, progress: progress
+                )
+            } else {
+                try await exportUsingPreset(
+                    sourceAsset, to: outputURL, profile: profile, duration: duration,
+                    maximumSize: maximumSize, contentIdentifier: contentIdentifier, progress: progress
+                )
+            }
+            try Task.checkCancellation()
+        } catch {
+            try? FileManager.default.removeItem(at: outputURL)
+            try Task.checkCancellation()
+            if error is CancellationError || error is PipelineError { throw error }
+            throw PipelineError.transcodeFailed(error.localizedDescription)
+        }
+        let outputBytes = try fileSize(outputURL)
+        let actualBitrate = Double(outputBytes) * 8 / duration.seconds
+        PocketLog.performance(
+            "视频输出",
+            durationMilliseconds: Self.elapsedMilliseconds(since: exportStartedAt),
+            outputBytes: outputBytes,
+            actualBitrate: Int64(actualBitrate.rounded())
+        )
+        progress(1)
+    }
+
+    private func exportUsingPreset(
+        _ sourceAsset: AVAsset,
+        to outputURL: URL,
+        profile: VideoEncodingProfile,
+        duration: CMTime,
+        maximumSize: CGSize?,
+        contentIdentifier: String?,
+        progress: @escaping @Sendable (Double) -> Void
+    ) async throws {
+        let (asset, videoTrack) = try await makeExportComposition(sourceAsset: sourceAsset)
+        guard let session = AVAssetExportSession(asset: asset, presetName: AVAssetExportPresetHEVCHighestQuality) else {
+            throw PipelineError.unsupported(String(localized: "This device doesn't support HEVC export"))
+        }
+        guard let limit = profile.targetBytes(duration: duration.seconds) else {
+            throw PipelineError.unsupported(String(localized: "Can't read video duration"))
+        }
+        session.fileLengthLimit = limit
+        session.shouldOptimizeForNetworkUse = true
         var metadata = try await sourceAsset.load(.metadata)
         if let contentIdentifier {
             metadata.removeAll { $0.identifier == .quickTimeMetadataContentIdentifier }
@@ -277,26 +323,19 @@ actor MediaTranscoder {
             session.videoComposition = composition
         }
 
-        progress(0.05)
-        let exportStartedAt = Date()
-        do {
-            try await session.export(to: outputURL, as: .mov)
-        } catch is CancellationError {
-            session.cancelExport()
-            throw CancellationError()
-        } catch {
-            throw PipelineError.transcodeFailed(error.localizedDescription)
+        let states = session.states(updateInterval: 0.25)
+        let observer = Task {
+            var lastFraction = 0.0
+            for await state in states {
+                guard !Task.isCancelled else { return }
+                if case let .exporting(value) = state, value.fractionCompleted > lastFraction {
+                    lastFraction = value.fractionCompleted
+                    progress(0.05 + 0.94 * lastFraction)
+                }
+            }
         }
-        let outputBytes = try fileSize(outputURL)
-        let durationSeconds = max(0.001, CMTimeGetSeconds(duration))
-        let actualBitrate = Double(outputBytes * 8) / durationSeconds
-        PocketLog.performance(
-            "视频输出",
-            durationMilliseconds: Self.elapsedMilliseconds(since: exportStartedAt),
-            outputBytes: outputBytes,
-            actualBitrate: Int64(actualBitrate.rounded())
-        )
-        progress(1)
+        defer { observer.cancel() }
+        try await session.export(to: outputURL, as: .mov)
     }
 
     private func loadVideoEncodingProfile(
@@ -321,39 +360,13 @@ actor MediaTranscoder {
         }
         let naturalSize = try await track.load(.naturalSize)
         let transform = try await track.load(.preferredTransform)
-        let oriented = naturalSize.applying(transform)
-        var width = abs(oriented.width)
-        var height = abs(oriented.height)
-
-        if let maximumSize {
-            let landscapeBound = CGSize(
-                width: max(maximumSize.width, maximumSize.height),
-                height: min(maximumSize.width, maximumSize.height)
-            )
-            let scale = min(
-                1,
-                min(
-                    landscapeBound.width / max(width, height),
-                    landscapeBound.height / min(width, height)
-                )
-            )
-            width *= scale
-            height *= scale
+        let oriented = CGRect(origin: .zero, size: naturalSize).applying(transform).size
+        guard oriented.width.isFinite, oriented.height.isFinite, oriented.width > 0, oriented.height > 0 else {
+            throw PipelineError.unsupported(String(localized: "Can't read video pixel dimensions"))
         }
-
-        let outputWidth = max(2, Int((width / 2).rounded(.down) * 2))
-        let outputHeight = max(2, Int((height / 2).rounded(.down) * 2))
-        let frameRate = max(1, Double(try await track.load(.nominalFrameRate)))
-        return VideoEncodingProfile(
-            width: outputWidth,
-            height: outputHeight,
-            frameRate: frameRate,
-            targetBitrate: VideoBitratePolicy.targetBitrate(
-                width: outputWidth,
-                height: outputHeight,
-                frameRate: frameRate,
-                quality: quality
-            )
+        return VideoEncodingProfile.make(
+            size: oriented, frameRate: Double(try await track.load(.nominalFrameRate)),
+            quality: quality, maximumSize: maximumSize
         )
     }
 

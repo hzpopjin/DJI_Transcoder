@@ -52,6 +52,31 @@ final class MediaJob {
     }
 }
 
+extension MediaJob {
+    static var runnableQueue: FetchDescriptor<MediaJob> {
+        let queued = ProcessingState.queued.rawValue
+        let paused = ProcessingState.paused.rawValue
+        return FetchDescriptor(
+            predicate: #Predicate { $0.stateRaw == queued || $0.stateRaw == paused },
+            sortBy: [SortDescriptor(\.createdAt)]
+        )
+    }
+
+    static var processingQueue: FetchDescriptor<MediaJob> {
+        // Unrecognized older states read as .failed and stay visible for retry.
+        let excluded = ProcessingState.allCases.filter { !$0.isInProcessingQueue }.map(\.rawValue)
+        return FetchDescriptor(
+            predicate: #Predicate { !excluded.contains($0.stateRaw) },
+            sortBy: [SortDescriptor(\.createdAt, order: .reverse)]
+        )
+    }
+
+    static var readyToDeleteJobs: FetchDescriptor<MediaJob> {
+        let ready = ProcessingState.readyToDelete.rawValue
+        return FetchDescriptor(predicate: #Predicate { $0.stateRaw == ready })
+    }
+}
+
 @Model
 final class AppMessage {
     var id: UUID

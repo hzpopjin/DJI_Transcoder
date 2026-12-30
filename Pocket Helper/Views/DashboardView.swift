@@ -6,18 +6,11 @@ import SwiftUI
 struct DashboardView: View {
     @EnvironmentObject private var coordinator: ProcessingCoordinator
     @EnvironmentObject private var messageCenter: MessageCenter
-    @Query(sort: \MediaJob.createdAt, order: .reverse) private var jobs: [MediaJob]
+    @Query(MediaJob.processingQueue) private var activeJobs: [MediaJob]
+    @Query(MediaJob.readyToDeleteJobs) private var readyToDelete: [MediaJob]
     @Query(sort: \AppMessage.createdAt, order: .reverse) private var messages: [AppMessage]
     @State private var pickerItems: [PhotosPickerItem] = []
     @State private var showsLimitedLibraryPicker = false
-
-    private var activeJobs: [MediaJob] {
-        jobs.filter { $0.state.isInProcessingQueue }
-    }
-
-    private var savedBytes: Int64 {
-        jobs.reduce(0) { $0 + $1.savedBytes }
-    }
 
     var body: some View {
         NavigationStack {
@@ -105,17 +98,18 @@ struct DashboardView: View {
                     )
                     .frame(minHeight: 250)
                 } else {
-                    VStack(alignment: .leading, spacing: 10) {
+                    let canClear = coordinator.canClearPendingQueue(activeJobs)
+                    LazyVStack(alignment: .leading, spacing: 10) {
                         HStack {
                             Text("Queue")
                                 .font(.title3.bold())
                             Spacer()
-                            Button(coordinator.canClearPendingQueue ? "Clear Queue" : "Reset") {
+                            Button(canClear ? "Clear Queue" : "Reset") {
                                 coordinator.resetPendingJobs()
                             }
                                 .font(.subheadline)
                                 .disabled(coordinator.isProcessing || coordinator.isScanning || coordinator.isImportingSelection)
-                                .accessibilityHint(coordinator.canClearPendingQueue
+                                .accessibilityHint(canClear
                                     ? "Removes pending tasks without deleting media from your albums"
                                     : "Returns items to pending; tap again to clear the queue")
                         }
@@ -136,7 +130,13 @@ struct DashboardView: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(coordinator.isProcessing ? "Compressing" : "Ready")
                         .font(.title2.bold())
-                    Text(coordinator.currentFilename ?? String(localized: "Total compression reduction: \(AppFormatters.byteString(savedBytes))"))
+                    Group {
+                        if let filename = coordinator.currentFilename {
+                            Text(filename)
+                        } else {
+                            CompressionReductionText()
+                        }
+                    }
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
@@ -174,13 +174,13 @@ struct DashboardView: View {
                 .buttonStyle(.borderedProminent)
             }
 
-            if coordinator.readyToDeleteCount > 0 {
+            if readyToDelete.count > 0 {
                 Divider()
                 Button(role: .destructive) {
                     coordinator.requestDeleteConfirmation()
                 } label: {
                     HStack {
-                        Label("Delete \(coordinator.readyToDeleteCount) Originals", systemImage: "trash")
+                        Label("Delete \(readyToDelete.count) Originals", systemImage: "trash")
                         Spacer()
                         Image(systemName: "chevron.right")
                             .font(.caption.weight(.semibold))
@@ -228,6 +228,15 @@ struct DashboardView: View {
     private func openSettings() {
         guard let url = URL(string: UIApplication.openSettingsURLString) else { return }
         UIApplication.shared.open(url)
+    }
+}
+
+private struct CompressionReductionText: View {
+    @Query private var jobs: [MediaJob]
+
+    var body: some View {
+        let savedBytes = jobs.reduce(0) { $0 + $1.savedBytes }
+        Text("Total compression reduction: \(AppFormatters.byteString(savedBytes))")
     }
 }
 
@@ -299,6 +308,22 @@ private struct JobRow: View {
 
 struct InitialScanPreviewView: View {
     @EnvironmentObject private var coordinator: ProcessingCoordinator
+    @EnvironmentObject private var settings: AppSettings
+    @State private var frameRates: [String: Double] = [:]
+
+    private var estimate: OutputSizeEstimate {
+        OutputSizeEstimate(
+            videoQuality: settings.videoQuality, photoQuality: settings.photoQuality,
+            liveResolution: settings.liveResolution
+        )
+    }
+
+    private var estimatedSize: String {
+        guard let bytes = estimate.total(for: coordinator.pendingInitialDescriptors, frameRates: frameRates) else {
+            return String(localized: "Insufficient media information")
+        }
+        return String(localized: "About \(AppFormatters.byteString(bytes))")
+    }
 
     private var originalSize: String {
         let items = coordinator.pendingInitialDescriptors
@@ -351,7 +376,7 @@ struct InitialScanPreviewView: View {
                 Section {
                     LabeledContent("Items", value: "\(coordinator.pendingInitialDescriptors.count)")
                     LabeledContent("Original Size", value: originalSize)
-                    LabeledContent("Estimated Output", value: String(localized: "Available After Conversion"))
+                    LabeledContent("Estimated Output", value: estimatedSize)
                 } footer: {
                     Text("Output size depends on the media and quality settings. Every output is validated before saving.")
                 }
@@ -369,6 +394,12 @@ struct InitialScanPreviewView: View {
                                 Text("\(item.pixelWidth) × \(item.pixelHeight) · \(sizeDescription(item.estimatedBytes))")
                                     .font(.caption)
                                     .foregroundStyle(.secondary)
+                                if coordinator.pendingInitialDescriptors.count > 1,
+                                   let bytes = estimate.bytes(for: item, frameRate: frameRates[item.id]) {
+                                    Text("Estimated output: \(AppFormatters.byteString(bytes))")
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                }
                                 if coordinator.pendingPreviouslyProcessedIdentifiers.contains(item.id) {
                                     Text("In Conversion History")
                                         .font(.caption2.weight(.medium))
@@ -388,6 +419,11 @@ struct InitialScanPreviewView: View {
                 }
             }
             .navigationTitle(coordinator.pendingScanTitle)
+            .task(id: coordinator.pendingInitialDescriptors.map(\.id)) {
+                let ids = coordinator.pendingInitialDescriptors.filter { $0.kind == .video }.map(\.id)
+                let rates = await PhotoLibraryService.localFrameRates(for: ids)
+                if !Task.isCancelled { frameRates = rates }
+            }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Not Now") { coordinator.completeInitialScanWithoutProcessing() }

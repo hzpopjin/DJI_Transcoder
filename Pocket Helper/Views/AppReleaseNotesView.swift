@@ -42,18 +42,18 @@ struct AppReleaseNotesView: View {
                             .frame(width: 44, height: 44)
                             .clipShape(.rect(cornerRadius: 10))
                     },
-                    title: .init(String(localized: "Photos, videos & Live Photos")),
-                    subtitle: .init(String(localized: "Videos become HEVC, photos become HEIF. Live Photos supported, with separate controls for compression quality and motion resolution."))
+                    title: .init(String(localized: "High-resolution video compression")),
+                    subtitle: .init(String(localized: "Videos larger than 4K UHD now keep their original resolution and frame timing, including variable-frame-rate screen recordings."))
                 ),
                 .init(
-                    image: .init(systemName: "camera.on.rectangle.fill", foregroundColor: Color("BrandBlue")),
-                    title: .init(String(localized: "Finds new media in your DJI album")),
-                    subtitle: .init(String(localized: "With full photo access it detects new media in DJI Album; you can also pick photos and videos manually and confirm before converting."))
+                    image: .init(systemName: "externaldrive.fill", foregroundColor: Color("BrandBlue")),
+                    title: .init(String(localized: "Preview output sizes")),
+                    subtitle: .init(String(localized: "See the estimated size of each item and the total for your selection at the current quality settings."))
                 ),
                 .init(
                     image: .init(systemName: "list.bullet.rectangle.fill", foregroundColor: Color("BrandMediumBlue")),
-                    title: .init(String(localized: "Progress and results at a glance")),
-                    subtitle: .init(String(localized: "Watch progress, pause or resume the queue, and review results in History. New copies are saved to the \(PhotoLibraryService.albumName) album in Photos."))
+                    title: .init(String(localized: "Live conversion progress")),
+                    subtitle: .init(String(localized: "Follow long video conversions as they run. The queue stays more responsive even with a large history."))
                 ),
                 .init(
                     image: .init(systemName: "checkmark.shield.fill", foregroundColor: Color("BrandLightBlue")),

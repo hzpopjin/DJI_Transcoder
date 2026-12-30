@@ -9,6 +9,7 @@ struct ContentView: View {
     @EnvironmentObject private var coordinator: ProcessingCoordinator
     @EnvironmentObject private var messageCenter: MessageCenter
     @Query(sort: \AppMessage.createdAt, order: .reverse) private var messages: [AppMessage]
+    @Query(MediaJob.readyToDeleteJobs) private var readyToDelete: [MediaJob]
     @State private var hasEnteredBackground = false
     @State private var showsDeleteConfirmation = false
 
@@ -69,7 +70,7 @@ struct ContentView: View {
                 .interactiveDismissDisabled()
         }
         .alert(
-            "Delete \(coordinator.readyToDeleteCount) Originals?",
+            "Delete \(readyToDelete.count) Originals?",
             isPresented: $showsDeleteConfirmation
         ) {
             Button("Delete Originals", role: .destructive) {

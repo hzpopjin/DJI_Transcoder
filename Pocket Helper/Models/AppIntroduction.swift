@@ -17,7 +17,7 @@ enum AppIntroduction {
     static let seenReleaseKey = "PocketHelper.lastSeenRelease"
 
     // Advance this together with the release notes; build-number changes don't show them again.
-    static let releaseVersion = "1.0"
+    static let releaseVersion = "1.1"
 
     static var installedVersion: String {
         Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? releaseVersion

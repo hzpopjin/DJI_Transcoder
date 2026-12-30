@@ -340,7 +340,9 @@ final class ProcessingCoordinator: ObservableObject {
             PocketLog.debug("处理队列已在运行，忽略重复启动")
             return
         }
-        guard allJobs().contains(where: { [.queued, .paused].contains($0.state) }) else {
+        var runnable = MediaJob.runnableQueue
+        runnable.fetchLimit = 1
+        guard let context = modelContext, (try? context.fetch(runnable).isEmpty) == false else {
             PocketLog.debug("没有可执行的队列任务")
             return
         }
@@ -395,20 +397,19 @@ final class ProcessingCoordinator: ObservableObject {
         try? modelContext?.save()
     }
 
-    var canClearPendingQueue: Bool {
-        let pending = allJobs().filter { $0.state.isInProcessingQueue }
-        return !isQueuePaused && !pending.isEmpty && pending.allSatisfy { $0.state == .queued }
+    func canClearPendingQueue(_ pending: [MediaJob]) -> Bool {
+        !isQueuePaused && !pending.isEmpty && pending.allSatisfy { $0.state == .queued }
     }
 
     func resetPendingJobs() {
         // Cancellation must finish before jobs or their working files can be removed.
         guard processingTask == nil, !isProcessing, !isScanning, !isImportingSelection,
               let context = modelContext else { return }
-        let resettable = allJobs().filter { $0.state.isInProcessingQueue }
+        let resettable = (try? context.fetch(MediaJob.processingQueue)) ?? []
         guard !resettable.isEmpty,
               resettable.allSatisfy({ [.queued, .paused, .failed].contains($0.state) }) else { return }
 
-        if canClearPendingQueue {
+        if canClearPendingQueue(resettable) {
             let identifiers = resettable.map(\.sourceLocalIdentifier)
             for job in resettable { context.delete(job) }
             try? context.save()
@@ -536,7 +537,8 @@ final class ProcessingCoordinator: ObservableObject {
     }
 
     var readyToDeleteCount: Int {
-        jobs(matching: .readyToDelete).count
+        guard let modelContext else { return 0 }
+        return (try? modelContext.fetchCount(MediaJob.readyToDeleteJobs)) ?? 0
     }
 
     func requestDeleteConfirmation() {
@@ -546,7 +548,7 @@ final class ProcessingCoordinator: ObservableObject {
 
     func keepReadyOriginals() {
         guard let context = modelContext else { return }
-        let candidates = jobs(matching: .readyToDelete)
+        let candidates = (try? context.fetch(MediaJob.readyToDeleteJobs)) ?? []
         guard !candidates.isEmpty else { return }
         let previousUpdateDates = candidates.map(\.updatedAt)
         for job in candidates {
@@ -599,7 +601,8 @@ final class ProcessingCoordinator: ObservableObject {
     }
 
     func deleteReadyOriginals() async {
-        let candidates = jobs(matching: .readyToDelete)
+        guard let context = modelContext else { return }
+        let candidates = (try? context.fetch(MediaJob.readyToDeleteJobs)) ?? []
         guard !candidates.isEmpty else { return }
 
         var deletable: [MediaJob] = []
@@ -665,9 +668,8 @@ final class ProcessingCoordinator: ObservableObject {
             resetBackgroundQueueState()
         }
 
-        let candidateIdentifiers = allJobs()
-            .filter { [.queued, .paused].contains($0.state) }
-            .map(\.sourceLocalIdentifier)
+        let candidateIdentifiers = ((try? context.fetch(MediaJob.runnableQueue)) ?? []).map(\.sourceLocalIdentifier)
+        var processedJobs: [MediaJob] = []
         var wasInterrupted = false
         var deferredExperimentalCount = 0
         PocketLog.info("队列开始执行，任务数量=\(candidateIdentifiers.count)")
@@ -684,7 +686,21 @@ final class ProcessingCoordinator: ObservableObject {
             currentFilename = job.originalFilename
             currentJobIdentifier = jobIdentifier
             let totalCount = candidateIdentifiers.count
-            let coordinator = self
+            processedJobs.append(job)
+            // PhotoKit and AVFoundation can report faster than the UI can draw.
+            // Each attempt owns its stream, so late updates cannot reach a retried job.
+            let (updates, progress) = AsyncStream<Double>.makeStream(bufferingPolicy: .bufferingNewest(1))
+            let progressTask = Task { @MainActor in
+                for await value in updates {
+                    guard !Task.isCancelled else { return }
+                    updateProgress(for: job, value: value, index: index, total: totalCount)
+                }
+            }
+            defer {
+                progress.finish()
+                progressTask.cancel()
+                currentJobIdentifier = nil
+            }
             let jobStartedAt = Date()
             PocketLog.info("开始任务 \(index + 1)/\(totalCount)：\(job.originalFilename)")
             do {
@@ -698,10 +714,8 @@ final class ProcessingCoordinator: ObservableObject {
                 updateBackgroundTitle(total: candidateIdentifiers.count, filename: job.originalFilename, subtitle: String(localized: "Fetching original from iCloud"))
 
                 let downloadStartedAt = Date()
-                let downloaded = try await photoLibrary.download(descriptor) { [coordinator] value in
-                    Task { @MainActor [coordinator] in
-                        coordinator.updateProgress(for: jobIdentifier, value: value * 0.18, index: index, total: totalCount)
-                    }
+                let downloaded = try await photoLibrary.download(descriptor) { value in
+                    progress.yield(value * 0.18)
                 }
                 PocketLog.performance("下载", durationMilliseconds: Self.elapsedMilliseconds(since: downloadStartedAt))
                 try Task.checkCancellation()
@@ -737,10 +751,8 @@ final class ProcessingCoordinator: ObservableObject {
                     videoQuality: settings.videoQuality,
                     photoQuality: settings.photoQuality,
                     liveResolution: settings.liveResolution
-                ) { [coordinator] value in
-                    Task { @MainActor [coordinator] in
-                        coordinator.updateProgress(for: jobIdentifier, value: 0.18 + value * 0.67, index: index, total: totalCount)
-                    }
+                ) { value in
+                    progress.yield(0.18 + value * 0.67)
                 }
                 PocketLog.performance("转码与校验", durationMilliseconds: Self.elapsedMilliseconds(since: transcodeStartedAt))
 
@@ -784,7 +796,7 @@ final class ProcessingCoordinator: ObservableObject {
                         showsBanner: false
                     )
                 }
-                updateProgress(for: job.sourceLocalIdentifier, value: 1, index: index, total: candidateIdentifiers.count)
+                updateProgress(for: job, value: 1, index: index, total: totalCount)
             } catch is CancellationError {
                 wasInterrupted = true
                 if pendingRemovalIdentifier == jobIdentifier {
@@ -838,14 +850,10 @@ final class ProcessingCoordinator: ObservableObject {
         }
 
         let isIncomplete = wasInterrupted || deferredExperimentalCount > 0
-        let success = !isIncomplete && !candidateIdentifiers.contains(where: { job(with: $0)?.state == .failed })
-        let completedCount = candidateIdentifiers.filter {
-            guard let state = job(with: $0)?.state else { return false }
-            return state == .completed || state == .readyToDelete
-        }.count
-        let failedCount = candidateIdentifiers.filter { job(with: $0)?.state == .failed }.count
+        let (completedCount, failedCount) = Self.outcomeCounts(for: processedJobs)
+        let success = !isIncomplete && failedCount == 0
         if isIncomplete { isQueuePaused = true }
-        PocketLog.info("队列执行结束，success=\(success)，实验性跳过=\(deferredExperimentalCount)，可删除原片=\(readyToDeleteCount)")
+        PocketLog.info("队列执行结束，success=\(success)，实验性跳过=\(deferredExperimentalCount)，已完成=\(completedCount)，失败=\(failedCount)")
         let finalTitle = isIncomplete ? String(localized: "Compression Paused") : (success ? String(localized: "Compression Complete") : String(localized: "Some Media Failed"))
         let finalSubtitle = isIncomplete ? String(localized: "Open the app to continue") : (success ? String(localized: "Results saved to the \(PhotoLibraryService.albumName) album") : String(localized: "Open the app to view Notifications"))
         await completeBackgroundProcessing(
@@ -858,10 +866,29 @@ final class ProcessingCoordinator: ObservableObject {
         )
     }
 
-    private func updateProgress(for identifier: String, value: Double, index: Int, total: Int) {
-        job(with: identifier)?.progress = min(max(value, 0), 1)
-        overallProgress = total > 0 ? (Double(index) + value) / Double(total) : 0
-        setBackgroundProgress(overallProgress, total: total)
+    static func outcomeCounts(for jobs: [MediaJob]) -> (completed: Int, failed: Int) {
+        var completed = 0
+        var failed = 0
+        // A user may have cleared a finished record while the next item was running.
+        for job in jobs where job.modelContext != nil && !job.isDeleted {
+            switch job.state {
+            case .completed, .readyToDelete: completed += 1
+            case .failed: failed += 1
+            default: break
+            }
+        }
+        return (completed, failed)
+    }
+
+    private func updateProgress(for job: MediaJob, value: Double, index: Int, total: Int) {
+        guard value.isFinite, total > 0 else { return }
+        let fraction = min(max(value, 0), 1)
+        guard fraction >= job.progress else { return }
+        if fraction != job.progress { job.progress = fraction }
+        let overall = (Double(index) + fraction) / Double(total)
+        guard overall != overallProgress else { return }
+        overallProgress = overall
+        setBackgroundProgress(overall, total: total)
     }
 
     private func handleDiscoveredDescriptors(
@@ -969,17 +996,16 @@ final class ProcessingCoordinator: ObservableObject {
 
     private func allJobs() -> [MediaJob] {
         guard let context = modelContext else { return [] }
-        var descriptor = FetchDescriptor<MediaJob>(sortBy: [SortDescriptor(\.createdAt)])
-        descriptor.includePendingChanges = true
-        return (try? context.fetch(descriptor)) ?? []
-    }
-
-    private func jobs(matching state: ProcessingState) -> [MediaJob] {
-        allJobs().filter { $0.state == state }
+        return (try? context.fetch(FetchDescriptor<MediaJob>())) ?? []
     }
 
     private func job(with identifier: String) -> MediaJob? {
-        allJobs().first { $0.sourceLocalIdentifier == identifier }
+        guard let modelContext else { return nil }
+        var descriptor = FetchDescriptor<MediaJob>(
+            predicate: #Predicate { $0.sourceLocalIdentifier == identifier }
+        )
+        descriptor.fetchLimit = 1
+        return try? modelContext.fetch(descriptor).first
     }
 
     private func registerPersistedBackgroundHandlers() {
